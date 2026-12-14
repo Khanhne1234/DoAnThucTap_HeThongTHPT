@@ -1,6 +1,6 @@
-# Ma trận quyền dự kiến — chuẩn bị Ngày 3
+# Ma trận quyền — thiết kế và mức triển khai
 
-**Ngày 2 chỉ có dữ liệu roles/users/user_roles và schema nền tảng. Chưa có xác thực, session hay middleware.** Ma trận là hợp đồng cần thực thi ở Backend; ẩn nút frontend không phải kiểm soát quyền. Mặc định từ chối nếu không có dòng quyền hoặc không đạt mọi điều kiện.
+**Ngày 3 đã có xác thực Session, CSRF, Authenticate và Authorize.** Probe /api/auth/access đã kiểm tra quyền chức năng MANAGEMENT, hồ sơ tự thân/giám hộ/chủ nhiệm/Giáo vụ và phân công bộ môn qua DB. Các thao tác nghiệp vụ trong ma trận dưới đây vẫn là hợp đồng cho module ngày sau, chưa có API sửa hồ sơ, điểm, lịch hoặc báo cáo. Chi tiết phạm vi hiện thực tại [API auth](../api/auth.md). Ẩn nút frontend không phải kiểm soát quyền. Mặc định từ chối nếu không có dòng quyền hoặc không đạt mọi điều kiện.
 
 | Mã vai trò | Vai trò |
 |---|---|

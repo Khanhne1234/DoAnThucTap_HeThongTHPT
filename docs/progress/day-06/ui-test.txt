@@ -1,0 +1,27 @@
+﻿PASS masked email from OTP status
+PASS refresh restores pending OTP
+PASS incorrect OTP error
+PASS OTP success enters account security
+PASS verified email appears
+PASS enabling two-step updates UI
+PASS reset confirmation shown
+PASS recovery translated to English
+PASS no horizontal overflow 320 /login/recovery
+PASS no horizontal overflow 320 /login/recovery/code
+PASS no horizontal overflow 320 /login/recovery/reset
+PASS no horizontal overflow 390 /login/recovery
+PASS no horizontal overflow 390 /login/recovery/code
+PASS no horizontal overflow 390 /login/recovery/reset
+PASS no horizontal overflow 768 /login/recovery
+PASS no horizontal overflow 768 /login/recovery/code
+PASS no horizontal overflow 768 /login/recovery/reset
+PASS no horizontal overflow 1280 /login/recovery
+PASS no horizontal overflow 1280 /login/recovery/code
+PASS no horizontal overflow 1280 /login/recovery/reset
+PASS no horizontal overflow 1440 /login/recovery
+PASS no horizontal overflow 1440 /login/recovery/code
+PASS no horizontal overflow 1440 /login/recovery/reset
+PASS no horizontal overflow 1920 /login/recovery
+PASS no horizontal overflow 1920 /login/recovery/code
+PASS no horizontal overflow 1920 /login/recovery/reset
+TOTAL 26 checks PASS (mocked API; no real email)

@@ -1,0 +1,52 @@
+PASS teacher role codes
+PASS one user has two teacher roles
+PASS two students share guardian
+PASS transfer retains two enrollment periods
+PASS homeroom 10A1 and subject teacher 10A2
+PASS duplicate username rejected
+PASS duplicate user role rejected
+PASS invalid FK rejected
+PASS duplicate assignment rejected
+PASS duplicate guardian link rejected
+PASS grade CHECK enforced
+PASS date CHECK enforced
+PASS referenced user deletion restricted
+PASS rollback preserves all existing rows
+VERIFIED roles
+VERIFIED users
+VERIFIED user_roles
+VERIFIED academic_years
+VERIFIED semesters
+VERIFIED subjects
+VERIFIED rooms
+VERIFIED teachers
+VERIFIED students
+VERIFIED guardians
+VERIFIED student_guardians
+VERIFIED classes
+VERIFIED class_enrollments
+VERIFIED homeroom_assignments
+VERIFIED teaching_assignments
+VERIFIED login_limits
+SEEDED roles
+VERIFIED roles
+VERIFIED users
+VERIFIED user_roles
+VERIFIED academic_years
+VERIFIED semesters
+VERIFIED subjects
+VERIFIED rooms
+VERIFIED teachers
+VERIFIED students
+VERIFIED guardians
+VERIFIED student_guardians
+VERIFIED classes
+VERIFIED class_enrollments
+VERIFIED homeroom_assignments
+VERIFIED teaching_assignments
+VERIFIED login_limits
+SEEDED roles
+PASS migration and seed rerun preserve all rows
+PASS schema formatting comparison
+PASS schema drift detection
+DEFERRED: cross-year assignments and overlapping time ranges need module transactions/locks.

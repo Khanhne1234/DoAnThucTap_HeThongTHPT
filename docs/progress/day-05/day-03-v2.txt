@@ -1,0 +1,175 @@
+﻿PASS response contains no secrets
+PASS anonymous me is 401
+PASS response contains no secrets
+PASS anonymous permission probe is 401
+PASS response contains no secrets
+PASS missing CSRF rejected
+PASS response contains no secrets
+PASS invalid CSRF rejected
+PASS response contains no secrets
+PASS CSRF token available
+PASS response contains no secrets
+PASS missing login data rejected
+PASS response contains no secrets
+PASS CSRF token available
+PASS response contains no secrets
+PASS unknown username rejected
+PASS response contains no secrets
+PASS CSRF token available
+PASS response contains no secrets
+PASS wrong password rejected
+PASS response contains no secrets
+PASS CSRF token available
+PASS response contains no secrets
+PASS disabled account rejected
+PASS response contains no secrets
+PASS CSRF token available
+PASS response contains no secrets
+PASS CSRF token available
+PASS response contains no secrets
+PASS login MANAGEMENT
+PASS session ID rotated
+PASS role count MANAGEMENT
+PASS response contains no secrets
+PASS session restored by me
+PASS response contains no secrets
+PASS old CSRF invalid after login
+PASS response contains no secrets
+PASS CSRF token available
+PASS response contains no secrets
+PASS CSRF token available
+PASS response contains no secrets
+PASS login ACADEMIC_AFFAIRS
+PASS session ID rotated
+PASS role count ACADEMIC_AFFAIRS
+PASS response contains no secrets
+PASS session restored by me
+PASS response contains no secrets
+PASS old CSRF invalid after login
+PASS response contains no secrets
+PASS CSRF token available
+PASS response contains no secrets
+PASS CSRF token available
+PASS response contains no secrets
+PASS login SUBJECT_TEACHER
+PASS session ID rotated
+PASS role count SUBJECT_TEACHER
+PASS response contains no secrets
+PASS session restored by me
+PASS response contains no secrets
+PASS old CSRF invalid after login
+PASS response contains no secrets
+PASS CSRF token available
+PASS response contains no secrets
+PASS CSRF token available
+PASS response contains no secrets
+PASS login HOMEROOM_TEACHER
+PASS session ID rotated
+PASS role count HOMEROOM_TEACHER
+PASS response contains no secrets
+PASS session restored by me
+PASS response contains no secrets
+PASS old CSRF invalid after login
+PASS response contains no secrets
+PASS CSRF token available
+PASS response contains no secrets
+PASS CSRF token available
+PASS response contains no secrets
+PASS login STUDENT
+PASS session ID rotated
+PASS role count STUDENT
+PASS response contains no secrets
+PASS session restored by me
+PASS response contains no secrets
+PASS old CSRF invalid after login
+PASS response contains no secrets
+PASS CSRF token available
+PASS response contains no secrets
+PASS CSRF token available
+PASS response contains no secrets
+PASS login GUARDIAN
+PASS session ID rotated
+PASS role count GUARDIAN
+PASS response contains no secrets
+PASS session restored by me
+PASS response contains no secrets
+PASS old CSRF invalid after login
+PASS response contains no secrets
+PASS CSRF token available
+PASS response contains no secrets
+PASS CSRF token available
+PASS response contains no secrets
+PASS login MULTI
+PASS session ID rotated
+PASS role count MULTI
+PASS response contains no secrets
+PASS session restored by me
+PASS response contains no secrets
+PASS old CSRF invalid after login
+PASS response contains no secrets
+PASS management role allowed
+PASS response contains no secrets
+PASS student wrong role denied
+PASS response contains no secrets
+PASS student own profile allowed
+PASS response contains no secrets
+PASS student other profile denied
+PASS response contains no secrets
+PASS valid guardian link allowed
+PASS response contains no secrets
+PASS unlinked guardian denied
+PASS response contains no secrets
+PASS expired guardian denied
+PASS response contains no secrets
+PASS homeroom 10A1 profile allowed
+PASS response contains no secrets
+PASS homeroom 10A2 profile denied
+PASS response contains no secrets
+PASS math 10A2 assignment allowed
+PASS response contains no secrets
+PASS other subject/class denied
+PASS response contains no secrets
+PASS role revocation effective in existing session
+PASS response contains no secrets
+PASS me reloads roles
+PASS response contains no secrets
+PASS remaining homeroom role still scoped
+PASS response contains no secrets
+PASS deactivation invalidates existing session
+PASS response contains no secrets
+PASS response contains no secrets
+PASS two independent authenticated users
+PASS response contains no secrets
+PASS session inactive over 30 minutes expires
+PASS response contains no secrets
+PASS CSRF token available
+PASS response contains no secrets
+PASS logout succeeds
+PASS response contains no secrets
+PASS me after logout is 401
+PASS response contains no secrets
+PASS CSRF token available
+PASS response contains no secrets
+PASS wrong login counted across fresh sessions
+PASS response contains no secrets
+PASS CSRF token available
+PASS response contains no secrets
+PASS wrong login counted across fresh sessions
+PASS response contains no secrets
+PASS CSRF token available
+PASS response contains no secrets
+PASS wrong login counted across fresh sessions
+PASS response contains no secrets
+PASS CSRF token available
+PASS response contains no secrets
+PASS wrong login counted across fresh sessions
+PASS response contains no secrets
+PASS CSRF token available
+PASS response contains no secrets
+PASS wrong login counted across fresh sessions
+PASS response contains no secrets
+PASS CSRF token available
+PASS response contains no secrets
+PASS sixth login blocked across new session and case alias
+TOTAL 173 assertions PASS
+CLEANUP fixture rows complete

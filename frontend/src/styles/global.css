@@ -1,12 +1,148 @@
-body { background: #f6f7f6; color: #202a26; }
+:root {
+  --school-primary: #195f50;
+  --school-primary-hover: #124b3f;
+  --school-background: #f2f7f4;
+  --school-card: #fff;
+  --school-text: #17342f;
+  --school-text-secondary: #526762;
+  --school-border: #c9dad2;
+  --school-danger: #a52d32;
+  --school-radius-card: 24px;
+  --school-radius-control: 8px;
+  --school-auth-width: 480px;
+  --school-control-height: 52px;
+  --school-space: 4px;
+  --school-font: 'Inter', sans-serif;
+}
+body { background: var(--school-background); color: var(--school-text); font-family: var(--school-font); }
 main.container { max-width: 800px; }
 h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); margin-bottom: 2rem; }
-.health-panel { padding: clamp(1rem, 4vw, 2rem); border: 1px solid #d9dfdc; border-radius: 12px; background: white; }
+.health-panel { padding: clamp(1rem, 4vw, 2rem); border: 1px solid var(--school-border); border-radius: 12px; background: var(--school-card); }
 h2 { font-size: 1.25rem; }
 dl { margin: 1rem 0 1.5rem; }
-dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; border-bottom: 1px solid #d9dfdc; padding: 1rem 0; }
+dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; border-bottom: 1px solid var(--school-border); padding: 1rem 0; }
 dt { font-weight: 500; }
 dd { margin: 0; }
 .success { color: #146342; }
-.error { color: #99332b; }
-.pending { color: #565e59; }
+.error, .login-error { color: var(--school-danger); }
+.pending { color: var(--school-text-secondary); }
+.btn-school { background: var(--school-primary); border: 1px solid var(--school-primary); color: #fff; min-height: var(--school-control-height); padding: 12px 24px; border-radius: var(--school-radius-control); }
+.btn-school:hover, .btn-school:active { background: var(--school-primary-hover); color: #fff; border-color: var(--school-primary-hover); }
+.btn-school:disabled { background: #647c74; color: #fff; opacity: 1; }
+.role-list { padding-left: 24px; margin: 16px 0 32px; }
+.role-list li + li { margin-top: 8px; }
+
+.auth-shell {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(500px, 41%);
+  grid-template-rows: minmax(76px, 1fr) auto minmax(76px, 1fr);
+  background: #344f46 url('/branding/school-background.png') center / cover no-repeat;
+}
+.auth-shell::before {
+  content: '';
+  grid-column: 2;
+  grid-row: 1 / -1;
+  background: rgb(15 45 39 / 64%);
+  z-index: -1;
+}
+.auth-language, .auth-main, .auth-footer { grid-column: 2; min-width: 0; }
+.auth-language { grid-row: 1; align-self: start; justify-self: end; padding: 24px; }
+.language-switcher { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; min-height: 44px; border-radius: 8px; color: var(--school-text); background: white; font-size: 14px; }
+.language-switcher select { appearance: none; position: absolute; inset: 0; width: 100%; padding: 0 32px 0 44px; border: 0; border-radius: inherit; background: transparent; color: transparent; cursor: pointer; }
+.language-switcher select option { color: var(--school-text); }
+.language-switcher:focus-within { outline: 2px solid var(--school-primary); outline-offset: 2px; }
+.language-switcher select:focus-visible { outline: none; }
+.language-switcher > svg { margin-left: 4px; pointer-events: none; }
+@supports (appearance: base-select) {
+  .language-switcher select, .language-switcher select::picker(select) { appearance: base-select; }
+  .language-switcher select::picker-icon, .language-switcher option::checkmark { display: none; }
+  .language-switcher select::picker(select) { background: white; border: 1px solid var(--school-border); border-radius: 8px; padding: 4px; }
+  .language-switcher option { min-height: 40px; padding: 8px 12px; }
+  .language-switcher option:checked { color: var(--school-primary); background: var(--school-background); }
+}
+.vietnam-flag, .britain-flag { width: 24px; height: 16px; border-radius: 2px; overflow: hidden; }
+.vietnam-flag { display: grid; place-items: center; background: #da2633; color: #ffe67a; font-size: 12px; line-height: 1; }
+.britain-flag { position: relative; background: linear-gradient(33deg, transparent 41%, white 41% 46%, #c8102e 46% 52%, white 52% 58%, transparent 58%), linear-gradient(-33deg, transparent 41%, white 41% 46%, #c8102e 46% 52%, white 52% 58%, transparent 58%), #012169; }
+.britain-flag::before, .britain-flag::after { content: ''; position: absolute; background: #c8102e; border: 1px solid white; }
+.britain-flag::before { width: 100%; height: 5px; top: 5px; left: 0; }
+.britain-flag::after { width: 5px; height: 100%; left: 9px; top: 0; }
+.auth-main { grid-row: 2; display: grid; place-items: center; width: 100%; padding: 0 24px; }
+.auth-card { width: 100%; max-width: var(--school-auth-width); padding: 32px 36px 36px; border-radius: var(--school-radius-card); background: var(--school-card); text-align: center; }
+.school-logo { width: 180px; height: 120px; margin: 0 auto 12px; display: grid; place-items: center; }
+.school-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.school-logo-placeholder { display: grid; justify-items: center; gap: 4px; font-size: 13px; color: var(--school-text-secondary); }
+.auth-symbol { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 16px; background: #edf4ef; color: var(--school-primary); border-radius: 16px; }
+.auth-card h1 { font-size: 26px; line-height: 1.3; font-weight: 600; margin: 0 0 8px; }
+.auth-description { font-size: 14px; line-height: 1.6; color: var(--school-text-secondary); margin: 0; }
+.auth-form { display: grid; gap: 16px; margin-top: 20px; }
+.auth-button { width: 100%; min-height: var(--school-control-height); display: inline-flex; align-items: center; justify-content: center; gap: 12px; border-radius: var(--school-radius-control); padding: 12px 16px; font-weight: 500; font-size: 14px; line-height: 1.5; transition: background-color 150ms ease-out, border-color 150ms ease-out; }
+.auth-button-primary { background: var(--school-primary); color: white; border: 1px solid var(--school-primary); }
+.auth-button-primary:hover, .auth-button-primary:active { background: var(--school-primary-hover); border-color: var(--school-primary-hover); color: white; }
+.auth-button-primary:disabled { background: #dcebe3; border-color: #dcebe3; color: #506a60; opacity: 1; }
+.auth-button-secondary { position: relative; border: 1px solid #9aaba4; background: white; color: var(--school-text); }
+.auth-button-secondary:hover { background: #f5f9f7; border-color: #8aa89c; color: var(--school-text); }
+.google-mark { position: absolute; left: 16px; width: 20px; height: 20px; }
+.auth-field, .otp-label { text-align: left; }
+.auth-field label, .otp-label { display: block; font-weight: 500; font-size: 14px; line-height: 20px; margin-bottom: 6px; }
+.auth-field .form-control { height: 48px; border: 1px solid var(--school-border); border-radius: var(--school-radius-control); padding: 12px 16px; font-size: 14px; color: var(--school-text); }
+.auth-field .form-control::placeholder { color: #657971; }
+.auth-password { position: relative; }
+.auth-password .form-control { padding-right: 52px; }
+.auth-password button { position: absolute; right: 4px; top: 2px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 4px; background: transparent; color: var(--school-text-secondary); }
+.auth-password button:hover { background: #edf4ef; }
+.auth-recovery { text-align: right; font-size: 13px; }
+.auth-recovery a { display: inline-flex; align-items: center; min-height: 40px; color: var(--school-primary); }
+.security-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.security-panel dd { overflow-wrap: anywhere; }
+.auth-recovery button { border: 0; background: none; color: var(--school-primary); padding: 8px 0; min-height: 40px; }
+.auth-recovery button:hover, .auth-back a:hover { text-decoration: underline; }
+.auth-recovery p { color: var(--school-text-secondary); text-align: left; padding-bottom: 8px; margin: 0; }
+.auth-divider { display: flex; align-items: center; gap: 12px; margin: 4px 0 16px; color: var(--school-text-secondary); font-size: 13px; }
+.auth-divider::before, .auth-divider::after { content: ''; flex: 1; border-top: 1px solid var(--school-border); }
+.auth-back { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--school-border); }
+.auth-back a { display: inline-flex; align-items: center; gap: 8px; color: var(--school-primary); font-size: 13px; text-decoration: none; }
+.auth-error { margin: 0; color: var(--school-danger); text-align: left; font-size: 13px; line-height: 1.6; }
+.auth-notice { color: var(--school-text-secondary); font-size: 13px; line-height: 1.6; margin: 16px 0 0; }
+.google-account-panel { margin: 24px 0; padding: 20px; border: 1px solid var(--school-border); border-radius: 12px; }
+.google-account-panel h2 { font-size: 18px; }
+.google-link-form { display: grid; gap: 12px; max-width: 420px; }
+.google-link-hint { color: var(--school-text-secondary); font-size: 13px; }
+.auth-footer { grid-row: 3; align-self: end; font-size: 12px; line-height: 20px; text-align: center; padding: 20px; color: white; }
+.otp-email { font-size: 14px; font-weight: 500; margin: 4px 0 24px; overflow-wrap: anywhere; }
+.otp-form { margin-top: 24px; }
+.otp-label { text-align: left; }
+.otp-inputs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.otp-inputs input { width: 100%; min-width: 0; height: 56px; border: 1px solid var(--school-border); border-radius: 8px; background: #fff; color: var(--school-text); font-size: 24px; text-align: center; font-variant-numeric: tabular-nums; padding: 0; }
+.otp-inputs input:disabled { background: #f4f7f5; }
+.otp-feedback { margin-top: 12px; }
+.otp-feedback:empty { margin: 0; }
+.otp-feedback .auth-notice { margin-top: 8px; }
+.otp-countdown { margin: 16px 0; color: var(--school-text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
+.otp-resend { border: 0; background: transparent; color: var(--school-primary); font-size: 13px; font-weight: 500; padding: 12px; margin-top: 8px; border-radius: 4px; min-height: 44px; }
+.otp-resend:disabled { color: #758980; }
+.auth-shell :focus-visible, .btn:focus-visible, .form-control:focus { outline: 2px solid var(--school-primary); outline-offset: 3px; box-shadow: none; border-color: var(--school-primary); }
+@media (max-width: 899px) {
+  .auth-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(68px, 1fr) auto minmax(68px, 1fr); }
+  .auth-shell::before, .auth-language, .auth-main, .auth-footer { grid-column: 1; }
+  .auth-shell::before { background: rgb(15 45 39 / 45%); }
+  .auth-language { padding: 12px 16px; }
+  .auth-main { padding-inline: 16px; }
+}
+@media (max-width: 540px) {
+  .auth-card { padding: 24px; }
+  .school-logo { width: 144px; height: 96px; }
+  .auth-card h1 { font-size: 21px; }
+  .auth-description { font-size: 13px; }
+}
+@media (max-width: 359px) {
+  .auth-card { padding: 24px 16px; }
+  .auth-card h1 { font-size: 20px; }
+  .auth-button { font-size: 13px; padding-inline: 8px; gap: 8px; }
+  .otp-inputs { gap: 6px; }
+  .otp-inputs input { height: 48px; font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .auth-button { transition: none; } }

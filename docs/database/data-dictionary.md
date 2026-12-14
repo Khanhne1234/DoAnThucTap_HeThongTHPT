@@ -4,7 +4,15 @@
 
 **Đã triển khai Ngày 2:** 15 bảng dưới đây. DDL liệt kê là định nghĩa đầy đủ: NOT NULL bắt buộc; NULL cho phép thiếu. PK/FK đều BIGINT UNSIGNED; id tự tăng trừ bảng nối. DATE là ngày theo lịch trường, DATETIME theo múi giờ Asia/Bangkok, TIME là giờ trong ngày. InnoDB, utf8mb4_unicode_ci (mã và username không phân biệt hoa/thường theo collation). Không lưu mật khẩu thô; password_hash VARCHAR(255) dành cho password_hash()/password_verify() ở Ngày 3.
 
-Mọi FK hiện tại dùng ON DELETE RESTRICT, ON UPDATE RESTRICT, bao gồm bảng nối: không tự xóa quan hệ khi xóa hồ sơ/tài khoản. Dùng is_active hoặc thời hạn/trạng thái thay xóa; khóa ID không sửa. Việc xóa có kiểm soát và thời hạn lưu trữ sẽ được xác nhận theo nghiệp vụ. UNIQUE đã bao gồm index tra cứu mã. Các KEY ix_* phục vụ FK và truy vấn phạm vi/ngày. Không coi CHECK một hàng là kiểm tra chồng lấn hoặc liên bảng.
+Các FK nền tảng Ngày 2 dùng ON DELETE RESTRICT, ON UPDATE RESTRICT, bao gồm bảng nối: không tự xóa quan hệ khi xóa hồ sơ/tài khoản. Hai bảng bảo mật Ngày 6 dùng ON DELETE CASCADE khi xóa user. Dùng is_active hoặc thời hạn/trạng thái thay xóa; khóa ID không sửa. Việc xóa có kiểm soát và thời hạn lưu trữ sẽ được xác nhận theo nghiệp vụ. UNIQUE đã bao gồm index tra cứu mã. Các KEY ix_* phục vụ FK và truy vấn phạm vi/ngày. Không coi CHECK một hàng là kiểm tra chồng lấn hoặc liên bảng.
+
+## user_security_settings — Ngày 6
+
+Một dòng tùy chọn cho mỗi user; user_id vừa là PK vừa là FK. email VARCHAR(254) NULL và email_verified_at DATETIME NULL theo trạng thái xác minh; email_otp_enabled TINYINT UNSIGNED mặc định 0; session_version INT UNSIGNED mặc định 1 được dùng để vô hiệu hóa các phiên cũ. Có created_at và updated_at. FK user_id ON DELETE CASCADE. Tài khoản cũ không bị tự động bật OTP.
+
+## auth_otp_challenges — Ngày 6
+
+id PK tự tăng; user_id FK ON DELETE CASCADE; challenge_id CHAR(64) UNIQUE; purpose VARCHAR(20) tách login, verify_email, security, recovery; otp_hash CHAR(64) lưu HMAC chứ không lưu mã thô; ip_key CHAR(64) lưu băm địa chỉ. expires_at, sent_at và consumed_at là Unix seconds; attempt_count, resend_count theo dõi thử và gửi lại; status, created_at theo dõi vòng đời. Index (user_id,sent_at), (ip_key,sent_at) hỗ trợ giới hạn. Định nghĩa đầy đủ tại migration 007.
 
 ## roles — đã triển khai
 
@@ -301,6 +309,14 @@ CREATE TABLE IF NOT EXISTS teaching_assignments (
     CONSTRAINT ck_active CHECK (is_active IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```
+
+## login_limits — đã triển khai Ngày 3
+
+Bổ sung Ngày 3: bảng **login_limits** đã triển khai bằng 005_login_limits.sql. bucket_key VARCHAR(64) NOT NULL PK chứa SHA-256 theo tài khoản hoặc IP; failures INT UNSIGNED NOT NULL DEFAULT 0; window_started BIGINT UNSIGNED NOT NULL (Unix time), KEY ix_window_started. InnoDB/utf8mb4_unicode_ci, không FK để đếm cả username không tồn tại. Không lưu mật khẩu hoặc IP/username thô. Xem [API auth](../api/auth.md) cho cửa sổ và giới hạn.
+
+## auth_identities — đã triển khai Ngày 5
+
+Migration 006 thêm liên kết danh tính: id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PK; user_id BIGINT UNSIGNED NOT NULL FK users(id) ON DELETE/UPDATE RESTRICT; provider VARCHAR(20) NOT NULL và provider_subject VARCHAR(255) NOT NULL dùng CHARACTER SET ascii COLLATE ascii_bin; provider_email VARCHAR(254) NOT NULL; created_at, updated_at DATETIME NOT NULL. UNIQUE(provider, provider_subject) chặn Google sub liên kết hai user, UNIQUE(user_id, provider) chặn một user có hai Google. UNIQUE thứ hai cũng index user_id. Không lưu token. Email Google là metadata, không dùng làm khóa ghép user; chỉ hiển thị cho chính user đang xác thực.
 
 ## Thiết kế cho các ngày sau — CHƯA tạo bảng
 

@@ -6,8 +6,16 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
 try {
+    spl_autoload_register(static function (string $class): void {
+        if (str_starts_with($class, 'App\\')) {
+            $file = dirname(__DIR__) . '/src/' . str_replace('\\', '/', substr($class, 4)) . '.php';
+            if (is_file($file)) {
+                require_once $file;
+            }
+        }
+    });
     require_once dirname(__DIR__) . '/src/Database/Connection.php';
-    $routes = require dirname(__DIR__) . '/routes/api.php';
+    $routes = array_merge(require dirname(__DIR__) . '/routes/api.php', require dirname(__DIR__) . '/routes/auth.php', require dirname(__DIR__) . '/routes/security.php');
     $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
     $methods = $routes[$path] ?? [];
     $method = $_SERVER['REQUEST_METHOD'];
@@ -20,10 +28,19 @@ try {
     } else {
         $result = $methods[$method]();
     }
+} catch (App\Http\HttpException $exception) {
+    $result = [$exception->status, 'error', $exception->getMessage()];
+    if (preg_match('/^[A-Z_]+$/D', $exception->getMessage())) $result[3] = ['code'=>$exception->getMessage()];
+} catch (PDOException) {
+    $result = [503, 'error', 'Dịch vụ dữ liệu không khả dụng'];
 } catch (Throwable) {
     $result = [500, 'error', 'API không thể xử lý yêu cầu'];
 }
 
 [$code, $status, $message] = $result;
 http_response_code($code);
-echo json_encode(['status' => $status, 'message' => $message], JSON_UNESCAPED_UNICODE);
+$body = ['status' => $status, 'message' => $message];
+if (isset($result[3])) {
+    $body['data'] = $result[3];
+}
+echo json_encode($body, JSON_UNESCAPED_UNICODE);

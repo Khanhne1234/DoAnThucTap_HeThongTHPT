@@ -1,0 +1,4 @@
+﻿PASS GET :8000/api/health -> 200 {"status":"ok","message":"PHP API đang hoạt động"}
+PASS GET :8000/api/health/db -> 200 {"status":"ok","message":"Đã kết nối cơ sở dữ liệu"}
+PASS GET :5173/api/health -> 200 {"status":"ok","message":"PHP API đang hoạt động"}
+PASS GET :5173/api/health/db -> 200 {"status":"ok","message":"Đã kết nối cơ sở dữ liệu"}

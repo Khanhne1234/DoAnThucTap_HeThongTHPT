@@ -11,7 +11,7 @@ Get-Content -Raw database/migrations/001_create_database.sql | & 'C:\xampp1\mysq
 & 'C:\xampp1\php\php.exe' tests/day-02.php
 ```
 
-Runner dùng cấu hình thực tế giống API, lần lượt áp dụng 002_accounts.sql, 003_catalogs_profiles.sql, 004_classes_assignments.sql rồi seeds/001_roles.sql. Không tạo tài khoản mặc định. Seed chỉ upsert tên hiển thị theo code UNIQUE, không sửa user_roles/password.
+Runner dùng cấu hình thực tế giống API, lần lượt áp dụng 002_accounts.sql, 003_catalogs_profiles.sql, 004_classes_assignments.sql, 005_login_limits.sql, 006_auth_identities.sql, 007_security_otp.sql rồi seeds/001_roles.sql. Migration 007 bổ sung user_security_settings và auth_otp_challenges; không tự bật OTP cho user đã tồn tại. Không tự tạo tài khoản mặc định. Seed role chỉ upsert tên hiển thị theo code UNIQUE, không sửa user_roles/password. Tài khoản demo Ngày 3 được tạo riêng bởi seed-dev-users.php.
 
 ## Idempotence và lỗi từng phần
 
@@ -19,7 +19,7 @@ DDL có implicit commit: runner **không** hứa rollback schema. Khóa GET_LOCK
 
 Nếu cấu trúc khác: dừng và báo tên bảng; giữ dữ liệu, xem SHOW CREATE TABLE riêng, so với SQL, tạo migration mới hoặc điều chỉnh có kiểm soát sau khi hiểu khác biệt. Không dùng IF NOT EXISTS để bỏ qua drift. Không sửa 001; không DROP/TRUNCATE; không xóa bảng để chạy lại. Nếu lỗi ở giữa thì các bảng đã tạo vẫn còn, chạy lại runner sẽ xác minh chúng và tiếp tục. Trong Ngày 2 đã gặp lỗi tên constraint FK trùng toàn schema; sửa tên trước khi các bảng đó được tạo rồi chạy lại.
 
-SQL có IF NOT EXISTS hỗ trợ từng phần, nhưng **luôn dùng runner** thay vì import trực tiếp 002–004 để không bỏ qua bước kiểm tra drift. Các migration đã phát hành không được sửa; tiến hóa tiếp bằng migration mới và cập nhật runner khi có ngày tiếp theo. Runner hiện chỉ xử lý tập migration Ngày 2.
+SQL có IF NOT EXISTS hỗ trợ từng phần, nhưng **luôn dùng runner** thay vì import trực tiếp 002–007 để không bỏ qua bước kiểm tra drift. Các migration đã phát hành không được sửa; tiến hóa tiếp bằng migration mới và cập nhật runner khi có ngày tiếp theo. Runner hiện xử lý tập migration đến Ngày 6.
 
 ## Kiểm thử
 

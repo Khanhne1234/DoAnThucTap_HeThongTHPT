@@ -1,0 +1,7 @@
+start HTTP 200; authorization parameters PASS
+start real Google: Google reached; awaiting user
+school login /me demo.student + STUDENT: PASS
+existing Google link for demo.student: no
+link HTTP 200; authorization parameters PASS
+link real Google: Google reached; awaiting user
+Google interactive screen: Google account prompt

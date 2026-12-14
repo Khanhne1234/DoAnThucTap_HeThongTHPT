@@ -1,6 +1,6 @@
 # Mô hình quan hệ dữ liệu
 
-15 bảng nền tảng đã có trên MariaDB; các bảng còn lại là thiết kế, chưa được migration. Thực thể được lặp lại giữa các hình là cùng một bảng. || đúng một, o| không hoặc một, o{ không hoặc nhiều. FK bắt buộc nối với ||; FK NULL nối với o|. Các thuộc tính quan hệ năm học/phạm vi chưa được thực thi liên bảng.
+15 bảng nền tảng Ngày 2, login_limits, auth_identities và hai bảng OTP/bảo mật Ngày 6 đã có migration (tổng 19 bảng). Các bảng nghiệp vụ khác là thiết kế, chưa được migration. Thực thể được lặp lại giữa các hình là cùng một bảng. || đúng một, o| không hoặc một, o{ không hoặc nhiều. FK bắt buộc nối với ||; FK NULL nối với o|. Các thuộc tính quan hệ năm học/phạm vi chưa được thực thi bằng constraint liên bảng.
 
 ## Tài khoản / phân quyền — đã triển khai
 
@@ -20,6 +20,37 @@ erDiagram
     }
     users ||--o{ user_roles : has
     roles ||--o{ user_roles : grants
+    login_limits {
+        varchar bucket_key PK
+        int failures
+        bigint window_started
+    }
+    auth_identities {
+        bigint id PK
+        bigint user_id FK
+        varchar provider
+        varchar provider_subject
+        varchar provider_email
+    }
+    users ||--o{ auth_identities : links
+    user_security_settings {
+        bigint user_id PK,FK
+        varchar email
+        datetime email_verified_at
+        tinyint email_otp_enabled
+        int session_version
+    }
+    auth_otp_challenges {
+        bigint id PK
+        bigint user_id FK
+        char challenge_id UK
+        varchar purpose
+        char otp_hash
+        int expires_at
+        varchar status
+    }
+    users ||--o| user_security_settings : security
+    users ||--o{ auth_otp_challenges : verifies
 ```
 
 ## Hồ sơ / lớp / học kỳ — nền tảng đã triển khai; hồ sơ mở rộng dự kiến

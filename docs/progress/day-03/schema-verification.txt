@@ -1,0 +1,12 @@
+﻿tables_actual
+16
+username	roles
+demo.management	MANAGEMENT
+demo.academic	ACADEMIC_AFFAIRS
+demo.subject	SUBJECT_TEACHER
+demo.homeroom	HOMEROOM_TEACHER
+demo.student	STUDENT
+demo.guardian	GUARDIAN
+demo.teacher	HOMEROOM_TEACHER,SUBJECT_TEACHER
+remaining_test_users
+0

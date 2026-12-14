@@ -1,0 +1,6 @@
+{
+    "require": {
+        "firebase/php-jwt": "7.3.0",
+        "phpmailer/phpmailer": "^7.5"
+    }
+}

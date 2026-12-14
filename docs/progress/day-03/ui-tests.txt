@@ -1,0 +1,26 @@
+Browser: Microsoft Edge headless, driven by Playwright.
+Source: frontend/tests/day-03-ui.cjs
+Execution: 14/12/2026, about 18:20 (Asia/Bangkok).
+PASS unauthenticated dashboard redirects to login
+PASS password visibility toggle
+PASS login error feedback
+PASS UI login, loading and cookie flags: demo.management
+PASS browser refresh restores roles: demo.management
+PASS UI login, loading and cookie flags: demo.academic
+PASS browser refresh restores roles: demo.academic
+PASS UI login, loading and cookie flags: demo.subject
+PASS browser refresh restores roles: demo.subject
+PASS UI login, loading and cookie flags: demo.homeroom
+PASS browser refresh restores roles: demo.homeroom
+PASS UI login, loading and cookie flags: demo.student
+PASS browser refresh restores roles: demo.student
+PASS UI login, loading and cookie flags: demo.guardian
+PASS browser refresh restores roles: demo.guardian
+PASS UI login, loading and cookie flags: demo.teacher
+PASS browser refresh restores roles: demo.teacher
+PASS mobile 390px without horizontal overflow
+PASS health page still receives real database status
+All seven accounts logged out back to /login.
+Cookie assertions: HttpOnly, SameSite=Lax, Path=/api.
+Credentials were read directly from private file, never printed.
+Screenshots: login-desktop.png, login-mobile.png, teacher-roles.png.

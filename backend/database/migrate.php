@@ -46,7 +46,7 @@ function migrate(PDO $pdo): void
         throw new RuntimeException('Cannot acquire migration lock');
     }
     try {
-        foreach (glob(__DIR__ . '/migrations/00[2-4]_*.sql') as $file) {
+        foreach (glob(__DIR__ . '/migrations/00[2-7]_*.sql') as $file) {
             $statements = array_filter(array_map('trim', explode(';', file_get_contents($file))));
             foreach ($statements as $sql) {
                 if (!preg_match('/CREATE TABLE IF NOT EXISTS ([a-z_]+)/', $sql, $match)) {

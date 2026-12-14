@@ -1,0 +1,6 @@
+﻿PASS GET :8000/api/health -> {"status":"ok","message":"PHP API đang hoạt động"}
+PASS GET :8000/api/health/db -> {"status":"ok","message":"Đã kết nối cơ sở dữ liệu"}
+PASS GET :8000/api/auth/providers -> {"status":"ok","message":"Trạng thái nhà cung cấp","data":{"google":{"configured":false}}}
+PASS GET :5173/api/health -> {"status":"ok","message":"PHP API đang hoạt động"}
+PASS GET :5173/api/health/db -> {"status":"ok","message":"Đã kết nối cơ sở dữ liệu"}
+PASS GET :5173/api/auth/providers -> {"status":"ok","message":"Trạng thái nhà cung cấp","data":{"google":{"configured":false}}}
