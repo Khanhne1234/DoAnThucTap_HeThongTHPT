@@ -1,0 +1,12 @@
+body { background: #f6f7f6; color: #202a26; }
+main.container { max-width: 800px; }
+h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); margin-bottom: 2rem; }
+.health-panel { padding: clamp(1rem, 4vw, 2rem); border: 1px solid #d9dfdc; border-radius: 12px; background: white; }
+h2 { font-size: 1.25rem; }
+dl { margin: 1rem 0 1.5rem; }
+dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; border-bottom: 1px solid #d9dfdc; padding: 1rem 0; }
+dt { font-weight: 500; }
+dd { margin: 0; }
+.success { color: #146342; }
+.error { color: #99332b; }
+.pending { color: #565e59; }

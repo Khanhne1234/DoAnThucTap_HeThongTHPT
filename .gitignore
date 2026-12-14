@@ -1,0 +1,17 @@
+node_modules/
+dist/
+vendor/
+.vscode/
+.idea/
+.env
+.env.*
+!.env.example
+*.local.php
+*.local
+*.log
+*.pem
+*.key
+/backend/storage/private/*
+!/backend/storage/private/.gitkeep
+/backend/storage/logs/
+/backups/
