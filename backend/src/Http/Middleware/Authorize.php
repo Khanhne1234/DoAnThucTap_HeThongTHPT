@@ -67,9 +67,11 @@ final class Authorize
             JOIN subjects sub ON sub.id=ta.subject_id AND sub.is_active=1
             JOIN semesters s ON s.id=ta.semester_id AND s.academic_year_id=c.academic_year_id
             JOIN academic_years y ON y.id=s.academic_year_id
+            LEFT JOIN teaching_assignment_details ad ON ad.assignment_id=ta.id
             WHERE ta.id=? AND t.user_id=? AND ta.is_active=1
-            AND s.starts_on<=? AND s.ends_on>=? AND y.starts_on<=? AND y.ends_on>=?');
-        $query->execute([$assignmentId, $user['id'], $today, $today, $today, $today]);
+            AND s.starts_on<=? AND s.ends_on>=? AND y.starts_on<=? AND y.ends_on>=?
+            AND COALESCE(ad.starts_on,s.starts_on)<=? AND COALESCE(ad.ends_on,s.ends_on)>=?');
+        $query->execute([$assignmentId, $user['id'], $today, $today, $today, $today, $today, $today]);
         if (!$query->fetchColumn()) {
             throw new HttpException(403, 'Bạn không được phân công lớp, môn và học kỳ này');
         }

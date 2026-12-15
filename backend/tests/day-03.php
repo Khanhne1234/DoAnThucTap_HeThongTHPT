@@ -3,12 +3,15 @@ declare(strict_types=1);
 
 // Run against the dedicated test API, never the development database.
 require_once dirname(__DIR__) . '/src/Database/Connection.php';
-if (getenv('THPT_DB_DATABASE') !== 'thpt_day03_test') {
-    exit("Set THPT_DB_DATABASE=thpt_day03_test and run the test API on :18003.\n");
-}
+require_once __DIR__ . '/auth-test-guard.php';
 $pdo = App\Database\Connection::open();
-$base = 'http://127.0.0.1:18003';
+requireAuthTestDatabase($pdo, ['thpt_day03_test']);
+$port = filter_var(getenv('THPT_AUTH_TEST_PORT') ?: '18003', FILTER_VALIDATE_INT, ['options'=>['min_range'=>1,'max_range'=>65535]]);
+if ($port === false) throw new RuntimeException('Invalid test port');
+requireAuthTestServer($port);
+$base = 'http://127.0.0.1:' . $port;
 $private = dirname(__DIR__) . '/storage/private';
+$sessionDirectory = authTestSessionDirectory($private . '/test-sessions');
 $rows = [];
 $passed = 0;
 function expect(bool $ok, string $message): void
@@ -153,7 +156,7 @@ try {
     expect(request($clients['MANAGEMENT'], '/api/auth/me')[1]['data']['user']['id'] !== request($student, '/api/auth/me')[1]['data']['user']['id'], 'two independent authenticated users');
 
     $id = sessionId($student);
-    $sessionFile = $private . '/test-sessions/sess_' . $id;
+    $sessionFile = $sessionDirectory . '/sess_' . $id;
     $contents = file_get_contents($sessionFile);
     $contents = preg_replace('/last_activity\\|i:\\d+;/', 'last_activity|i:' . (time() - 1801) . ';', $contents);
     file_put_contents($sessionFile, $contents);
@@ -180,7 +183,7 @@ try {
     }
     // The database is dedicated to these tests; throttle buckets contain no production data.
     $pdo->exec('DELETE FROM login_limits');
-    foreach (glob($private . '/test-sessions/sess_*') as $sessionFile) {
+    foreach (glob($sessionDirectory . '/sess_*') as $sessionFile) {
         unlink($sessionFile);
     }
     echo "CLEANUP fixture rows complete\n";

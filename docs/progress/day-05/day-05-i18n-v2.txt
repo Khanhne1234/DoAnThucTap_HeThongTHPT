@@ -1,7 +1,0 @@
-﻿PASS default Vietnamese and html lang
-PASS English, selected option and persistence
-PASS switching language preserves entered credentials
-PASS API login error translated on language change
-PASS language and teacher roles across login, refresh, logout
-PASS OTP heading and expired status in both languages
-PASS mobile selector at 320px

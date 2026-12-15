@@ -1,0 +1,19 @@
+.class-page .class-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.class-page .class-stats { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.class-page .catalog-table-wrap table { min-width:900px; }
+.class-page .catalog-tabs { overflow:auto; }
+.class-page .catalog-tabs button { white-space:nowrap; }
+.class-section-title { font-size:18px; font-weight:600; margin:0 0 16px; }
+.class-capacity { display:block; width:90px; height:6px; margin-top:6px; accent-color:#1661a7; }
+.class-records,.class-select-list { list-style:none; padding:0; margin:16px 0 0; }
+.class-records li,.class-select-list li { padding:12px 0; border-bottom:1px solid #dce5ee; display:flex; justify-content:space-between; gap:12px; }
+.class-records li span,.class-hint { color:#687f94; font-size:13px; }
+.class-select-list { max-height:420px; overflow-y:auto; }
+.class-select-list label,.class-checkbox { display:flex; align-items:center; gap:8px; }
+.class-checkbox { margin-top:16px; }
+.class-enrollment-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; }
+.class-enrollment-grid .catalog-field { margin-bottom:16px; }
+.class-preview { margin:16px 0; padding:16px; background:#f3f6fa; border-radius:8px; }
+.class-preview h3 { font-size:16px; }
+.class-dialog .catalog-alert { margin:0 24px; }
+@media(max-width:767px) { .class-page .class-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .class-enrollment-grid { grid-template-columns:1fr; } }

@@ -20,6 +20,12 @@ function check(label, condition) {
   });
   const context = await browser.newContext();
   const page = await context.newPage();
+  // Keep catalog authorization in the same mocked session as the auth API.
+  await page.route('**/api/catalog/**', route => route.fulfill({ json: { status: 'ok', data: { permissions: [] } } }));
+  await page.route('**/api/teachers/capabilities', route => route.fulfill({ json: { status: 'ok', data: { permissions: [] } } }));
+  await page.route('**/api/profiles/capabilities', route => route.fulfill({ json: { status: 'ok', data: { permissions: [] } } }));
+  await page.route('**/api/classes/capabilities', route => route.fulfill({ json: { status: 'ok', data: { permissions: [] } } }));
+  await page.route('**/api/teaching-schedule-requests/capabilities', route => route.fulfill({ json: { status: 'ok', data: { permissions: [] } } }));
   let configured = false;
   let providerAvailable = true;
   let signedIn = false;
@@ -80,6 +86,7 @@ function check(label, condition) {
 
   stage = 'callback error';
   await page.goto('http://127.0.0.1:5173/login?google=not_linked');
+  await page.getByText(/Google verified your identity, but it is not linked/).waitFor();
   check('unlinked callback shown', await page.getByText(/Google verified your identity, but it is not linked/).isVisible());
   check('callback result removed from address', !page.url().includes('google='));
   await page.reload();

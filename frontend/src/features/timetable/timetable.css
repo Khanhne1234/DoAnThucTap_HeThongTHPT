@@ -1,0 +1,56 @@
+﻿.timetable-page { max-width: 1500px; }
+.timetable-actions, .timetable-week-control, .timetable-day-select { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.timetable-filter { display:flex; flex-wrap:wrap; gap:12px; align-items:end; margin-bottom:20px; }
+.timetable-filter label { display:grid; gap:4px; color:#526d83; font-size:13px; min-width:160px; flex:1; }
+.timetable-filter select { width:100%; height:42px; padding:8px 12px; border:1px solid #c5d4e0; border-radius:7px; color:#16324c; background:#fff; }
+.timetable-week-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin:20px 0; }
+.timetable-week-title { margin:0; color:#123a62; font-size:16px; font-weight:600; }
+.timetable-icon-button { display:inline-grid; place-items:center; width:40px; height:40px; background:#fff; color:#1661a7; border:1px solid #c5d4e0; border-radius:7px; }
+.timetable-grid-wrap { width:100%; overflow-x:auto; border:1px solid #dce5ee; border-radius:8px; }
+.timetable-grid { display:grid; grid-template-columns:110px repeat(6,minmax(150px,1fr)); min-width:1010px; }
+.timetable-grid > * { min-width:0; border-right:1px solid #e5ecf1; border-bottom:1px solid #e5ecf1; }
+.timetable-grid-head { text-align:center; padding:12px 8px; color:#526d83; font-size:13px; font-weight:600; background:#f3f6fa; }
+.timetable-grid-head.is-today { color:#1661a7; background:#eaf3fc; }
+.timetable-period { padding:12px 8px; color:#526d83; font-size:12px; background:#fafbfd; }
+.timetable-period strong { display:block; color:#16324c; font-size:13px; }
+.timetable-cell { padding:6px; min-height:78px; }
+.timetable-card { display:block; width:100%; text-align:left; padding:10px; margin:0 0 6px; border:1px solid #cce0ef; border-left:3px solid var(--subject-color,#1661a7); border-radius:6px; color:#16324c; background:#f1f7fc; font-size:12px; overflow-wrap:anywhere; }
+button.timetable-card:hover { background:#e3f0fa; }
+.timetable-card strong, .timetable-card span { display:block; }
+.timetable-card strong { font-size:13px; margin-bottom:4px; }
+.timetable-card .timetable-muted { color:#526d83; }
+.timetable-card.is-draft { border-left-color:#c98a19; background:#fff9eb; }
+.timetable-card.is-cancelled { border-left-color:#8998a5; background:#f3f6fa; opacity:.75; }
+.timetable-mobile { display:none; }
+.timetable-day-select { overflow-x:auto; flex-wrap:nowrap; padding:2px 0 12px; }
+.timetable-day-select button { flex:1 0 50px; display:grid; gap:3px; justify-items:center; padding:8px 4px; color:#526d83; background:#fff; border:1px solid #dce5ee; border-radius:7px; font-size:12px; }
+.timetable-day-select button[aria-pressed="true"] { color:#fff; background:#1661a7; border-color:#1661a7; }
+.timetable-mobile-list { display:grid; gap:8px; }
+.timetable-mobile-list .timetable-card { margin:0; padding:14px; }
+.timetable-status { display:inline-block!important; margin-top:4px; font-size:11px; font-weight:600; }
+.timetable-dialog .catalog-dialog-fields { padding-bottom:16px; }
+.timetable-preview { margin:0 24px 16px; padding:12px; border-radius:7px; background:#f3f6fa; overflow-wrap:anywhere; }
+.timetable-preview ul { padding-left:20px; margin:8px 0 0; }
+.timetable-alert { margin:0 24px 16px; }
+.timetable-dashboard { margin-bottom:24px; }
+.timetable-dashboard-list { display:grid; gap:8px; padding:0; margin:12px 0 0; list-style:none; }
+.timetable-dashboard-list li { display:flex; justify-content:space-between; gap:16px; padding:10px 0; border-bottom:1px solid #e5ecf1; }
+.timetable-dashboard-list li span { color:#526d83; }
+.timetable-view-controls { display:flex; gap:4px; margin:0 0 16px; }
+.timetable-view-controls button { min-height:40px; padding:8px 16px; border:1px solid #c5d4e0; border-radius:6px; background:#fff; color:#123a62; }
+.timetable-view-controls button[aria-pressed="true"] { background:#123a62; border-color:#123a62; color:#fff; }
+.timetable-day-select.is-week { display:none; }
+.timetable-card.is-next { box-shadow:inset 0 0 0 2px #1661a7; }
+.timetable-grid.is-day { min-width:0; }
+.timetable-session-heading { padding:8px 12px; color:#123a62; background:#eaf1f7; font-size:13px; font-weight:600; }
+.timetable-next { display:flex; flex-wrap:wrap; gap:8px 20px; margin:0 0 16px; padding:12px 16px; background:#f3f6fa; border-left:3px solid #1661a7; color:#16324c; font-size:14px; }
+.timetable-next strong { color:#123a62; }
+.timetable-detail-list { display:grid; gap:0; margin:0 24px 16px; }
+.timetable-detail-list div { display:grid; grid-template-columns:minmax(100px, 1fr) minmax(0, 2fr); gap:16px; padding:10px 0; border-bottom:1px solid #e5ecf1; }
+.timetable-detail-list dt { color:#526d83; font-weight:500; }
+.timetable-detail-list dd { margin:0; overflow-wrap:anywhere; }
+.timetable-mobile-day h3 { color:#123a62; font-size:15px; margin:12px 0; }
+.timetable-mobile-session { display:grid; gap:8px; margin-bottom:12px; }
+.timetable-mobile-session h4 { color:#526d83; font-size:13px; font-weight:600; margin:0; }
+.timetable-card:focus-visible, .timetable-day-select button:focus-visible, .timetable-view-controls button:focus-visible { outline:3px solid #e8ac38; outline-offset:2px; }
+@media(max-width:767px) { .timetable-page .catalog-page-heading { flex-direction:column; } .timetable-actions { width:100%; } .timetable-actions .catalog-button { flex:1 1 auto; white-space:normal; } .timetable-grid-wrap { display:none; } .timetable-mobile { display:block; } .timetable-day-select.is-week { display:flex; } .timetable-filter label { flex:1 1 135px; min-width:0; } .timetable-week-bar { margin:16px 0; } .timetable-week-title { width:100%; } }

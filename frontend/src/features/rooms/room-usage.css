@@ -1,0 +1,11 @@
+.room-usage-back { display: inline-block; color: #1661a7; margin-bottom: 16px; text-decoration: none; }
+.room-usage-back:hover { text-decoration: underline; }
+.room-usage-panel { padding: 24px; margin-bottom: 20px; }
+.room-usage-panel h2 { font-size: 1.125rem; margin: 0 0 20px; }
+.room-usage-details { display: flex; gap: 24px; flex-wrap: wrap; margin: 0; }
+.room-usage-details dt { color: #526d83; font-size: .875rem; font-weight: 400; }
+.room-usage-details dd { font-weight: 600; margin: 4px 0 0; }
+.room-usage-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; margin-bottom: 20px; }
+.room-usage-filters label { display: grid; gap: 6px; flex: 1 1 150px; color: #435e73; font-size: .875rem; }
+.room-usage-filters input, .room-usage-filters select { min-width: 0; width: 100%; border: 1px solid #cbd9e4; border-radius: 6px; padding: 8px; background: white; color: #16324c; }
+@media (max-width: 480px) { .room-usage-panel { padding: 16px; } .room-usage-filters label { flex-basis: 100%; } }

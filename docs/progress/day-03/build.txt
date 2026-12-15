@@ -1,8 +1,0 @@
-Command: npm.cmd run build
-Node.js v24.14.1; npm 11.11.0.
-Vite v8.4.3, 31 modules transformed.
-dist/index.html 0.42 kB (gzip 0.30 kB)
-dist/assets/index-teDRR9I6.css 232.40 kB (gzip 31.53 kB)
-dist/assets/index-CmmsdE5S.js 265.15 kB (gzip 84.34 kB)
-Built successfully in 3.94s.
-React Router DOM 7.18.7 installed; npm reported 0 vulnerabilities at installation.

@@ -1,11 +1,9 @@
 <?php
 declare(strict_types=1);
 ob_start();
-if (getenv('THPT_DB_DATABASE') !== 'thpt_day03_test') {
-    exit("Set THPT_DB_DATABASE=thpt_day03_test.\n");
-}
 require_once dirname(__DIR__) . '/vendor/autoload.php';
 require_once dirname(__DIR__) . '/src/Database/Connection.php';
+require_once __DIR__ . '/auth-test-guard.php';
 require_once dirname(__DIR__) . '/src/Http/HttpException.php';
 require_once dirname(__DIR__) . '/src/Modules/Auth/AuthService.php';
 require_once dirname(__DIR__) . '/src/Modules/Auth/Session.php';
@@ -31,6 +29,11 @@ use App\Modules\Auth\GoogleOAuth;
 use Firebase\JWT\JWT;
 
 $pdo = Connection::open();
+requireAuthTestDatabase($pdo, ['thpt_day03_test']);
+$port = filter_var(getenv('THPT_GOOGLE_TEST_PORT') ?: '18005', FILTER_VALIDATE_INT, ['options'=>['min_range'=>1,'max_range'=>65535]]);
+if ($port === false) throw new RuntimeException('Invalid test port');
+requireAuthTestServer($port);
+$sessionDirectory = authTestSessionDirectory(dirname(__DIR__) . '/storage/private/test-google-sessions');
 $passed = 0;
 function check(bool $condition, string $name): void {
     global $passed;
@@ -54,7 +57,7 @@ function request(CurlHandle $handle, string $path, string $method = 'GET', ?arra
     $headers = ['Content-Type: application/json'];
     if ($csrf !== null) $headers[] = 'X-CSRF-Token: ' . $csrf;
     curl_setopt_array($handle, [
-        CURLOPT_URL => 'http://127.0.0.1:18005' . $path,
+        CURLOPT_URL => 'http://127.0.0.1:' . $GLOBALS['port'] . $path,
         CURLOPT_CUSTOMREQUEST => $method,
         CURLOPT_POSTFIELDS => $body === null ? null : json_encode($body),
         CURLOPT_HTTPHEADER => $headers, CURLOPT_HEADER => true,
@@ -233,6 +236,6 @@ try {
         $pdo->prepare('DELETE FROM users WHERE id=?')->execute([$id]);
     }
     $pdo->exec('DELETE FROM login_limits');
-    foreach (glob(dirname(__DIR__) . '/storage/private/test-google-sessions/sess_*') as $file) unlink($file);
+    foreach (glob($sessionDirectory . '/sess_*') as $file) unlink($file);
     echo "CLEANUP fixture data complete\n";
 }

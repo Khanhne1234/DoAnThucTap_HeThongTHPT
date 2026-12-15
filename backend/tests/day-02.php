@@ -3,6 +3,12 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/database/migrate.php';
 $pdo = App\Database\Connection::open();
+// A temporary database must have the runner's live ownership marker and lock.
+// Legacy development use remains unchanged; the per-run workflow never selects it.
+if (str_starts_with((string)getenv('THPT_DB_DATABASE'), 'thpt_tmp_')) {
+    require_once __DIR__ . '/auth-test-guard.php';
+    requireAuthTestDatabase($pdo, []);
+}
 function expect(bool $condition, string $label): void
 {
     if (!$condition) {

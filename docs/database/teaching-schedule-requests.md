@@ -1,0 +1,7 @@
+# Cơ sở dữ liệu đề xuất lịch dạy — Ngày 13
+
+Migration [014](../../backend/database/migrations/014_schedule_requests.sql) tạo `teaching_schedule_requests` và `teaching_schedule_request_history`, dùng khóa ngoại tới giáo viên, phân công, khung giờ, phòng và lịch chính thức Ngày 12. Không sao chép bảng thời khóa biểu. Một đề xuất tương ứng một tiết; thay/hủy giữ ID tiết gốc và hash snapshot để phát hiện lịch thay đổi. `version` tăng khi sửa hoặc chuyển trạng thái; `published_entry_id` liên kết kết quả công bố.
+
+Trạng thái: `DRAFT` → `SUBMITTED` → `PENDING_APPROVAL` → `APPROVED` → `PUBLISHED`. Nhánh `REVISION_REQUIRED` cho giáo viên sửa và gửi lại; `REJECTED` và `WITHDRAWN` kết thúc. Chuyển trạng thái có transaction và khóa `school_operation_lock` cùng row lock; kiểm tra quyền, version, phân công, thời gian và xung đột. Công bố dùng service Ngày 12 cùng kết nối/transaction; lỗi rollback cả lịch lẫn trạng thái. Direct API Ngày 12 chặn lịch/nguồn liên quan đề xuất đang xử lý, nhưng lịch độc lập tiếp tục hoạt động.
+
+History ghi thời gian, trạng thái cũ/mới, người thực hiện và nhận xét. Riêng seed demo dùng `actor_user_id=NULL`, action `seed_example` và comment ghi rõ dữ liệu mô phỏng, không gán sự kiện giả cho con người. Một tiết demo phát sinh thật qua service lịch dùng actor kỹ thuật demo Giáo vụ vì bảng cũ yêu cầu actor; ghi chú lịch nêu rõ seed CLI. Không đưa backup hay credentials vào Git. Migration test/dev được chạy sau backup private; DDL MariaDB có thể tự commit, xem [hướng dẫn migration](migrations.md).

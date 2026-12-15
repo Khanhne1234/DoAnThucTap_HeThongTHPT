@@ -1,8 +1,0 @@
-THPT TỰ DO — DASHBOARD NGÀY 07 (BẢN THIẾT KẾ DUYỆT)
-6 file SVG độc lập: học sinh, giáo viên, giáo vụ, ban giám hiệu, phụ huynh, mobile học sinh.
-Tất cả các đường, khối, chữ, icon nằm ở các phần tử SVG độc lập; logo gốc là ảnh nhúng. 
-Figma: giải nén ZIP rồi kéo từng SVG lên một page mới của file Design, hoặc dùng File > Place image; kiểm tra lớp chữ/nhóm sau khi nhập. SVG không có Auto Layout hay Figma Component native.
-Dữ liệu hoàn toàn minh họa — không dùng số liệu này làm dữ liệu thật trong dự án.
-Bảng màu: Navy #123A62, sidebar #102B48, blue #1661A7, gold #E8AC38, background #F3F6FA, ink #16324C.
-Fonts: Inter (hỗ trợ tiếng Việt), fallback Noto Sans. Desktop 1440x1000; mobile 390x844.
-Thiết kế mới chỉ để duyệt, chưa triển khai chức năng, chưa sửa login cũ.

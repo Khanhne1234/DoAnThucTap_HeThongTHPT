@@ -6,7 +6,7 @@ const requireBrowser = createRequire(process.env.THPT_PLAYWRIGHT_PACKAGE || path
 const {chromium} = requireBrowser('playwright');
 
 const root = path.resolve(__dirname,'../..');
-const evidence = path.join(root,'docs/progress/day-07/giao-dien');
+const evidence = process.env.THPT_EVIDENCE_DIRECTORY || path.join(root,'docs/progress/day-07/giao-dien');
 const viRole = {
   MANAGEMENT:'Ban Giám hiệu', ACADEMIC_AFFAIRS:'Giáo vụ', SUBJECT_TEACHER:'Giáo viên bộ môn',
   HOMEROOM_TEACHER:'Giáo viên chủ nhiệm', STUDENT:'Học sinh', GUARDIAN:'Phụ huynh',
@@ -47,13 +47,56 @@ function check(label, ok) {assert.ok(ok,label);console.log('PASS '+label);checks
     await page.waitForURL('**/dashboard');
     await page.locator('#dashboard-main h1').waitFor();
     const roles=await page.locator('.user-menu-identity').innerText();
+    // Permission-backed entries arrive asynchronously after the dashboard renders.
+    for (const role of account.roles) await page.locator('.dashboard-desktop-sidebar').getByText(expectedMenu[role], {exact: true}).waitFor();
     const menu=await page.locator('.dashboard-desktop-sidebar').innerText();
     for(const role of account.roles){
       check(username+' role '+role,roles.includes(viRole[role]));
       check(username+' menu '+role,menu.includes(expectedMenu[role]));
     }
     const metrics=await page.locator('.dashboard-v1-metric strong').allTextContents();
-    check(username+' no fabricated numerical metrics',metrics.length===4&&metrics.every(value=>value.trim()==='—'));
+    if (account.roles.some(role => ['MANAGEMENT', 'ACADEMIC_AFFAIRS'].includes(role))) {
+      await page.waitForFunction(() => [...document.querySelectorAll('.dashboard-v1-metric strong')].slice(0,2).every(el => el.textContent.trim() !== '—'));
+      const response = await page.request.get('http://127.0.0.1:5173/api/teachers/statistics');
+      const actual = String((await response.json()).data.total);
+      const studentResponse = await page.request.get('http://127.0.0.1:5173/api/students/statistics');
+      const studentActual = String((await studentResponse.json()).data.total);
+      if (account.roles.includes('ACADEMIC_AFFAIRS')) await page.waitForFunction(() => document.querySelectorAll('.dashboard-v1-metric strong')[2]?.textContent.trim() !== '—');
+      const classResponse = await page.request.get('http://127.0.0.1:5173/api/classes/statistics');
+      const classTotal = String((await classResponse.json()).data.total);
+      const updated = await page.locator('.dashboard-v1-metric strong').allTextContents();
+      check(username+' dashboard metrics match APIs',response.status() === 200 && studentResponse.status() === 200 && classResponse.status() === 200 && updated.length === 4 && updated[0].trim() === studentActual && updated[1].trim() === actual && updated[2].trim() === (account.roles.includes('ACADEMIC_AFFAIRS') ? classTotal : '—') && updated[3].trim() === '—');
+    } else if ((await page.locator('.dashboard-v1-banner-role').innerText()).trim() === 'Giáo viên chủ nhiệm') {
+      await page.waitForFunction(() => [...document.querySelectorAll('.dashboard-v1-metric strong')].slice(0,2).every(el => el.textContent.trim() !== '—'));
+      const response = await page.request.get('http://127.0.0.1:5173/api/profiles/homeroom-classes');
+      const actual = (await response.json()).data.items.length;
+      const scheduleResponse = await page.request.get('http://127.0.0.1:5173/api/teachers/me/timetable/today');
+      const lessons = (await scheduleResponse.json()).data.items.length;
+      const updated = await page.locator('.dashboard-v1-metric strong').allTextContents();
+      check(username+' homeroom and teaching metrics from APIs',response.status() === 200 && scheduleResponse.status() === 200 && updated.length === 4 && updated[0].trim() === String(lessons) && updated[1].trim() === String(actual) && updated.slice(2).every(value=>value.trim()==='—'));
+    } else if ((await page.locator('.dashboard-v1-banner-role').innerText()).trim() === 'Giáo viên bộ môn') {
+      await page.waitForFunction(() => [...document.querySelectorAll('.dashboard-v1-metric strong')].slice(0,2).every(el => el.textContent.trim() !== '—'));
+      const response = await page.request.get('http://127.0.0.1:5173/api/teachers/me/classes');
+      const actual = (await response.json()).data.items.length;
+      const scheduleResponse = await page.request.get('http://127.0.0.1:5173/api/teachers/me/timetable/today');
+      const lessons = (await scheduleResponse.json()).data.items.length;
+      const updated = await page.locator('.dashboard-v1-metric strong').allTextContents();
+      check(username+' teaching metrics from APIs',response.status()===200&&scheduleResponse.status()===200&&updated.length===4&&updated[0].trim()===String(lessons)&&updated[1].trim()===String(actual)&&updated.slice(2).every(value=>value.trim()==='—'));
+    } else {
+      await page.waitForFunction(() => document.querySelector('.dashboard-v1-metric strong')?.textContent.trim() !== '—');
+      let scheduleResponse;
+      if (account.roles.includes('GUARDIAN')) {
+        await page.locator('#dashboard-child option[value]:not([value=""])').first().waitFor({state:'attached'});
+        await page.waitForFunction(() => document.querySelector('#dashboard-child')?.value);
+        const child = await page.locator('#dashboard-child').inputValue();
+        const date = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+        scheduleResponse = await page.request.get('http://127.0.0.1:5173/api/guardians/me/students/'+child+'/timetable?from='+date+'&to='+date);
+      } else scheduleResponse = await page.request.get('http://127.0.0.1:5173/api/timetables/me/today');
+      const lessons = (await scheduleResponse.json()).data.items.length;
+      await page.waitForFunction(value => document.querySelector('.dashboard-v1-metric strong')?.textContent.trim() === String(value), lessons);
+      const updated = await page.locator('.dashboard-v1-metric strong').allTextContents();
+      check(username+' lesson count from API and other metrics unavailable',scheduleResponse.status()===200&&updated.length===4&&updated[0].trim()===String(lessons)&&updated.slice(1).every(value=>value.trim()==='—'));
+    }
     await shot(roleImages[username]);
     if(username==='demo.student'){
       check('student cannot see approvals',!menu.includes('Phê duyệt dữ liệu'));
@@ -114,13 +157,14 @@ function check(label, ok) {assert.ok(ok,label);console.log('PASS '+label);checks
       stage='teacher subject route';
       await page.waitForURL('**/dashboard/view/SUBJECT_TEACHER');
       stage='teacher subject menu';
-      await page.locator('.dashboard-desktop-sidebar').getByText('Lớp phụ trách',{exact:false}).waitFor({state:'detached'});
-      check('role view changes without extra grants',await page.locator('.dashboard-desktop-sidebar').innerText().then(s=>s.includes('Nhập và cập nhật điểm')&&!s.includes('Lớp phụ trách')));
+      await page.locator('.dashboard-desktop-sidebar').getByText('Nhập và cập nhật điểm',{exact:true}).waitFor();
+      check('subject view shows assigned classes and subject action',await page.locator('.dashboard-desktop-sidebar').innerText().then(s=>s.includes('Nhập và cập nhật điểm')&&s.includes('Lớp phụ trách')));
       stage='teacher role switch to homeroom';
       await switcher.selectOption('HOMEROOM_TEACHER');
       await page.waitForURL('**/dashboard/view/HOMEROOM_TEACHER');
       await page.locator('.dashboard-desktop-sidebar').getByText('Lớp phụ trách',{exact:false}).waitFor();
-      check('second teacher role available',await page.locator('.dashboard-desktop-sidebar').innerText().then(s=>s.includes('Lớp phụ trách')));
+      await page.locator('.dashboard-desktop-sidebar').getByText('Nhập và cập nhật điểm',{exact:true}).waitFor({state:'detached'});
+      check('homeroom view keeps classes but not subject-only action',await page.locator('.dashboard-desktop-sidebar').innerText().then(s=>s.includes('Lớp phụ trách')&&!s.includes('Nhập và cập nhật điểm')));
       await page.goto('http://127.0.0.1:5173/dashboard');
     }
     stage=username+' refresh';

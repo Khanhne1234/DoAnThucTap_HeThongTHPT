@@ -18,6 +18,34 @@ try {
     $routes = array_merge(require dirname(__DIR__) . '/routes/api.php', require dirname(__DIR__) . '/routes/auth.php', require dirname(__DIR__) . '/routes/security.php');
     $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
     $methods = $routes[$path] ?? [];
+    if (!$methods && is_string($path)) {
+        $resolveScheduleRequests = require dirname(__DIR__) . '/routes/schedule-requests.php';
+        $methods = $resolveScheduleRequests($path);
+    }
+    if (!$methods && is_string($path)) {
+        $resolveTimetables = require dirname(__DIR__) . '/routes/timetables.php';
+        $methods = $resolveTimetables($path);
+    }
+    if (!$methods && is_string($path)) {
+        $resolveCatalog = require dirname(__DIR__) . '/routes/catalog.php';
+        $methods = $resolveCatalog($path);
+    }
+    if (!$methods && is_string($path)) {
+        $resolveAssignments = require dirname(__DIR__) . '/routes/assignments.php';
+        $methods = $resolveAssignments($path);
+    }
+    if (!$methods && is_string($path)) {
+        $resolveClasses = require dirname(__DIR__) . '/routes/classes.php';
+        $methods = $resolveClasses($path);
+    }
+    if (!$methods && is_string($path)) {
+        $resolveTeachers = require dirname(__DIR__) . '/routes/teachers.php';
+        $methods = $resolveTeachers($path);
+    }
+    if (!$methods && is_string($path)) {
+        $resolveProfiles = require dirname(__DIR__) . '/routes/profiles.php';
+        $methods = $resolveProfiles($path);
+    }
     $method = $_SERVER['REQUEST_METHOD'];
 
     if (!$methods) {

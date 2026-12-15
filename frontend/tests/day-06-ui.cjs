@@ -21,6 +21,14 @@ function check(condition, message) {
   browser = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', headless: true });
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   page.setDefaultTimeout(8000);
+  // The auth endpoints below are mocked, so catalog requests must use the
+  // same isolated fixture instead of an unauthenticated real PHP session.
+  await page.route('**/api/catalog/**', route => route.fulfill({ json: { status: 'ok', data: { permissions: [] } } }));
+  await page.route('**/api/teachers/capabilities', route => route.fulfill({ json: { status: 'ok', data: { permissions: [] } } }));
+  await page.route('**/api/profiles/capabilities', route => route.fulfill({ json: { status: 'ok', data: { permissions: [] } } }));
+  await page.route('**/api/classes/capabilities', route => route.fulfill({ json: { status: 'ok', data: { permissions: [] } } }));
+  await page.route('**/api/teaching-schedule-requests/capabilities', route => route.fulfill({ json: { status: 'ok', data: { permissions: [] } } }));
+  await page.route('**/api/timetables/me/**', route => route.fulfill({ json: { status: 'ok', data: { items: [], item: null } } }));
   let signedIn = false;
   let pending = false;
   let securityChallenge = false;
@@ -136,6 +144,7 @@ function check(condition, message) {
   check(await page.getByText(/Đã đặt lại mật khẩu/).isVisible(), 'reset confirmation shown');
   await page.getByRole('combobox').selectOption('en');
   await page.getByRole('link', { name: 'Forgot password?' }).click();
+  await page.getByRole('heading', { name: 'Recover your password' }).waitFor();
   check(await page.getByRole('heading', { name: 'Recover your password' }).isVisible(), 'recovery translated to English');
 
   stage = 'responsive';

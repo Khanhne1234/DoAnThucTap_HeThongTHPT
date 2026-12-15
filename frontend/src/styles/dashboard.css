@@ -9,7 +9,7 @@
   --dashboard-gold: #e8ac38;
 }
 .dashboard-shell { min-height: 100vh; display: flex; background: var(--dashboard-canvas); color: var(--dashboard-ink); }
-.dashboard-desktop-sidebar { flex: 0 0 252px; width: 252px; }
+.dashboard-desktop-sidebar { flex: 0 0 252px; width: 252px; background: var(--dashboard-navy); }
 .dashboard-shell.sidebar-collapsed .dashboard-desktop-sidebar { flex-basis: 76px; width: 76px; }
 .school-sidebar { position: sticky; top: 0; display: flex; flex-direction: column; width: 252px; height: 100vh; height: 100dvh; background: var(--dashboard-navy); color: #e9f0f7; }
 .school-sidebar.is-collapsed { width: 76px; }

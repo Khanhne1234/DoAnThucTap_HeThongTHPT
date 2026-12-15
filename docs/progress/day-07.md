@@ -1,5 +1,7 @@
 # Ngày 07/30 — Dashboard, Sidebar và Header V1
 
+**Cập nhật Ngày 8:** Hai mục bảo mật thật còn chờ tại thời điểm kết thúc Ngày 7 đã được nghiệm thu: Google + OTP và gửi lại OTP Gmail. Xem [báo cáo Ngày 6](day-06.md). Các mô tả “còn chờ” dưới đây phản ánh trạng thái lịch sử khi kết thúc Ngày 7.
+
 **Ngày thực hiện: 15/12/2026. Trạng thái: hoàn thành phạm vi giao diện và kiểm thử độc lập Ngày 7; nghiệm thu bảo mật thực tế còn hai mục Ngày 6 chưa xác minh.** Người dùng đã yêu cầu tiếp tục Ngày 7 trong khi hai mục đó còn chờ; không đánh dấu chúng PASS.
 
 ## Kết quả

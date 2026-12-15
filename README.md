@@ -1,5 +1,35 @@
 # Hệ thống quản lý học sinh THPT
 
+## Hồ sơ học sinh và phụ huynh Ngày 10
+
+Giáo vụ quản lý hồ sơ và liên kết theo quyền; Ban Giám hiệu xem thông tin được phép; giáo viên chỉ xem học sinh trong phân công còn hiệu lực. Học sinh xem hồ sơ bản thân, phụ huynh xem các con có liên kết hợp lệ. Không tự cấp quyền bằng email hay số điện thoại. Đọc [API học sinh](docs/api/students.md), [API phụ huynh](docs/api/guardians.md), [schema và phạm vi](docs/database/student-guardian-profiles.md) và [thiết kế](docs/design/student-guardian-profiles.md).
+
+Sau khi xác nhận kết nối local và chạy migration 010, có thể chạy hai seed phát triển theo hướng dẫn bên dưới. Dữ liệu là hư cấu; không đưa mật khẩu hay các cấu hình bảo mật vào Git. Thông tin sức khỏe, hoàn cảnh riêng và các module điểm, lịch, chuyên cần chưa được triển khai ở Ngày 10.
+
+## Hồ sơ giáo viên và dữ liệu demo Ngày 9
+
+Giáo vụ quản lý hồ sơ giáo viên theo quyền thực tế; Ban Giám hiệu xem danh sách và thống kê, giáo viên xem hồ sơ đã liên kết với tài khoản của mình. Học sinh và phụ huynh không được truy cập hồ sơ nhân sự. Trạng thái công tác không thay đổi quyền đăng nhập. Avatar hiện dùng URL HTTP/HTTPS, chưa hỗ trợ tải ảnh lên. Xem [API giáo viên](docs/api/teachers.md), [database giáo viên](docs/database/teachers.md) và [thiết kế giáo viên](docs/design/teachers.md).
+
+Sau khi xác minh kết nối local và chạy migration, có thể thêm dữ liệu **hư cấu, chỉ dành cho phát triển** từ thư mục `backend`:
+
+```powershell
+$env:APP_ENV = 'development'
+$env:THPT_SEED_DEMO = '1'
+& 'C:\xampp1\php\php.exe' database/seeds/demo-profile-data.php
+& 'C:\xampp1\php\php.exe' database/seeds/demo-student-guardian-data.php
+& 'C:\xampp1\php\php.exe' database/seeds/demo-classes-day11.php
+```
+
+Script chỉ chạy CLI với host loopback và database trong danh sách cho phép; không đổi tài khoản hoặc bí mật, không tự gửi thư, không ghi đè bản ghi đã có. Dữ liệu và các liên kết demo được mô tả trong [dữ liệu demo](docs/database/demo-data.md); không coi đây là dữ liệu chính thức của trường.
+
+## Danh mục học vụ Ngày 8
+
+Đăng nhập bằng tài khoản được cấp quyền để xem năm học, học kỳ, môn học và phòng học; Giáo vụ có thể quản lý danh mục theo quyền hiện có trong cơ sở dữ liệu. Các vai trò khác chỉ được đọc dữ liệu danh mục chung đang hoạt động, không có quyền ghi. Bộ lọc trên Dashboard lấy năm và học kỳ hiện hành từ API; nếu chưa được thiết lập, giao diện thông báo để người dùng có quyền cấu hình.
+
+Từ thư mục `backend`, chạy `& 'C:\xampp1\php\php.exe' database/migrate.php` để áp dụng các migration còn thiếu. Chỉ trong môi trường phát triển, có thể chạy `& 'C:\xampp1\php\php.exe' database/seed-dev-catalogs.php` để bổ sung dữ liệu minh họa; script sử dụng database đang cấu hình, bỏ qua dữ liệu trùng và không tự chọn năm/học kỳ hiện hành. Không dùng dữ liệu seed như danh mục chính thức của trường.
+
+Xem [API danh mục](docs/api/academic-catalogs.md), [dữ liệu, sao lưu và phục hồi](docs/database/academic-catalogs.md), [thiết kế danh mục](docs/design/academic-catalogs.md) và [báo cáo Ngày 8](docs/progress/day-08.md).
+
 Ngày 1 chỉ có trang kiểm tra khởi động và hai endpoint đọc trạng thái. React không truy cập MariaDB trực tiếp.
 
 ## Chuẩn bị trên Windows
@@ -127,3 +157,45 @@ Dashboard lấy tên và role từ phiên /me. Sidebar, header và menu tài kho
 Trong backend chạy `composer.bat install`, `& 'C:\xampp1\php\php.exe' database/migrate.php`, và nếu chưa có cấu hình thì `& 'C:\xampp1\php\php.exe' bin/setup-mail.php`. Nhập SMTP username, App Password và from_email trực tiếp vào `backend/config/mail.local.php`; giữ nguyên otp_key ngẫu nhiên. Không đưa cấu hình thật vào Git.
 
 Kiểm tra kết nối bằng `& 'C:\xampp1\php\php.exe' bin/check-mail.php`. Chỉ gửi thư thử khi đã xác nhận địa chỉ nhận: thêm địa chỉ đó vào lệnh. Chủ hộp thư đã xác nhận nhận thư kiểm tra; các luồng OTP thật còn đang nghiệm thu. Xem [hướng dẫn OTP/SMTP](docs/api/email-otp.md), [bảo mật/khôi phục](docs/api/account-security.md) và [báo cáo Ngày 6](docs/progress/day-06.md).
+
+## Thời khóa biểu — Ngày 12
+
+API và giao diện dùng giờ `Asia/Ho_Chi_Minh`; xem [API](docs/api/timetables.md), [cấu trúc database](docs/database/timetables.md) và [báo cáo Ngày 12](docs/progress/day-12.md). Sao lưu trước migration; từ `backend/` chạy runner PHP hiện có. Trên máy này:
+
+```powershell
+& 'C:\xampp1\php\php.exe' database/migrate.php
+$env:APP_ENV = 'development'
+$env:THPT_SEED_DEMO = '1'
+& 'C:\xampp1\php\php.exe' database/seeds/demo-subject-teachers-day12.php
+& 'C:\xampp1\php\php.exe' database/seeds/demo-timetables-day12.php
+```
+
+Hai seed chỉ cho database local được cho phép; không dùng production. Tài khoản giáo viên bộ môn mới có thông tin local tại `backend/storage/private/dev-day12-users.local.json`, Git bỏ qua tệp này. Không gửi mật khẩu hoặc tệp local cho người khác. Lịch mẫu là dữ liệu hư cấu; tác vụ seed CLI sử dụng actor `demo.academic` để ghi audit, không phải thao tác đăng nhập của người dùng thật. Xem [dữ liệu demo](docs/database/demo-data.md).
+
+## Đăng ký và duyệt lịch dạy — Ngày 13
+
+Xem [API](docs/api/teaching-schedule-requests.md), [cơ sở dữ liệu](docs/database/teaching-schedule-requests.md) và [báo cáo](docs/progress/day-13.md). Sau backup và migration, có thể tạo dữ liệu minh họa trên local từ `backend/`:
+
+```powershell
+& 'C:\xampp1\php\php.exe' database/migrate.php
+$env:APP_ENV = 'development'
+$env:THPT_SEED_DEMO = '1'
+& 'C:\xampp1\php\php.exe' database/seeds/demo-schedule-requests-day13.php
+```
+
+Seeder chỉ cho phép CLI/development trên database loopback được liệt kê trong script; không dùng production. Dữ liệu và các trạng thái mô phỏng được đánh dấu seed CLI, không đại diện thao tác thật. Chi tiết xem [dữ liệu demo](docs/database/demo-data.md). Không thay đổi thông tin đăng nhập và không gửi email.
+
+## Lịch học và CSDL kiểm thử — Ngày 14
+
+Xem [giao diện lịch học, lịch dạy và phòng học](docs/design/schedule-views.md) và [báo cáo Ngày 14](docs/progress/day-14.md). Thông tin phòng trong tiết học theo phạm vi người dùng; lịch sử dụng phòng toàn trường chỉ dành cho người có quyền. Phòng không có lịch công bố chưa chắc đã sẵn sàng sử dụng.
+
+Runner mới có thể tạo database tạm riêng cho từng lượt kiểm thử **chỉ với test đã hỗ trợ cấu hình database qua biến môi trường**. Chạy từ thư mục gốc dự án:
+
+```powershell
+$env:APP_ENV = 'test'
+& 'C:\xampp1\php\php.exe' backend/tests/test-db-run.php run -- 'C:\xampp1\php\php.exe' -r 'exit(0);'
+& 'C:\xampp1\php\php.exe' backend/tests/test-db-run.php preview RUN_ID
+& 'C:\xampp1\php\php.exe' backend/tests/test-db-run.php cleanup RUN_ID --execute
+```
+
+Thay `RUN_ID` bằng ID được in ra; test thành công thường tự dọn, test thất bại được giữ lại để chẩn đoán. Không truyền mật khẩu, token hoặc OTP trong lệnh hay đầu ra test. Những runner cũ còn cố định tên database chưa tương thích với cơ chế mới: không xóa các database đó cho tới khi đã chuyển đổi và xác minh. Xem [kiểm kê, điều kiện an toàn và hướng dẫn đầy đủ](docs/database/test-cleanup.md).

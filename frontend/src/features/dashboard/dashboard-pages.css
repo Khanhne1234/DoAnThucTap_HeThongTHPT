@@ -14,6 +14,9 @@
 
 .dashboard-v1-filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .dashboard-v1-filters label { display: grid; gap: 4px; color: #526d83; font-size: 12px; }
+.academic-filter-note, .academic-filter-error { margin: 6px 0 0; color: #526d83; font-size: 12px; }
+.academic-filter-error { color: #9b3030; }
+.academic-filter-error button { border: 0; background: transparent; color: #1661a7; text-decoration: underline; }
 .dashboard-v1-filters select {
   min-width: 144px;
   min-height: 38px;
@@ -318,3 +321,23 @@
   .dashboard-security-callout { align-items: flex-start; flex-direction: column; gap: 8px; }
   .dashboard-error { margin-top: 16px; padding: 24px; }
 }
+.dashboard-profile-panel { margin-bottom: 24px; padding: 20px 24px; }
+.dashboard-profile-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.dashboard-profile-heading h2 { margin: 0 0 8px; font-size: 1rem; font-weight: 600; color: #16324c; }
+.dashboard-profile-heading p { margin: 0; color: #687f94; }
+.dashboard-profile-heading p strong { color: #16324c; }
+.dashboard-profile-link { color: #1661a7; font-weight: 600; font-size: .875rem; text-decoration: none; white-space: nowrap; }
+.dashboard-profile-link:hover { text-decoration: underline; }
+.dashboard-profile-children { border-top: 1px solid #dce5ee; margin-top: 20px; padding-top: 16px; }
+.dashboard-profile-children h3 { margin: 0; color: #16324c; font-size: .9375rem; font-weight: 600; }
+.dashboard-profile-children ul { list-style: none; padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 8px 20px; }
+.dashboard-profile-children li { display: flex; flex-direction: column; gap: 2px; padding: 8px 0; }
+.dashboard-profile-children li a { color: #16324c; font-weight: 600; text-decoration: none; }
+.dashboard-profile-children li a:hover { color: #1661a7; text-decoration: underline; }
+.dashboard-profile-children li span { color: #687f94; font-size: .8125rem; }
+@media (max-width: 480px) { .dashboard-profile-heading { flex-wrap: wrap; } .dashboard-profile-panel { padding: 16px; } }
+.dashboard-homerooms { list-style: none; padding: 0; margin: 8px 0 0; display: flex; gap: 12px; flex-wrap: wrap; }
+.dashboard-homerooms li { display: flex; align-items: center; gap: 12px; border: 1px solid #dce5ee; border-radius: 8px; padding: 10px 12px; }
+.dashboard-homerooms a { color: #1661a7; font-weight: 600; text-decoration: none; }
+.dashboard-homerooms a:hover { text-decoration: underline; }
+.dashboard-homerooms span { color: #687f94; font-size: .875rem; }

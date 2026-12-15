@@ -2,6 +2,12 @@
 
 ## Cập nhật nghiệm thu SMTP
 
+- Nghiệm thu bổ sung Ngày 8: người dùng cho biết đã vào Dashboard bằng mã được gửi lại. Dữ liệu challenge ghi nhận lượt gửi lại, mã trước bị hủy và mã mới đã dùng; kiểm tra phiên 2FA gọi `/api/auth/me` trả HTTP 200, đúng tài khoản thử và role STUDENT. **PASS gửi lại OTP qua Gmail thật.** Cùng với bằng chứng Google + OTP thật và khôi phục mật khẩu đã ghi, các điều kiện nghiệm thu thực tế còn thiếu đã đạt. Không ghi OTP, email riêng hay session ID.
+
+Các dòng bên dưới là lịch sử tại thời điểm kiểm tra trước; trạng thái “chờ/chưa kiểm tra” ở đó được thay thế bởi kết quả nghiệm thu bổ sung phía trên.
+
+- 15/12/2026, nghiệm thu bổ sung: người dùng xác nhận đăng nhập Google và OTP thành công; kiểm tra phiên xác thực ghi nhận phương thức Google + OTP và gọi `/api/auth/me` trong phiên đó trả HTTP 200, đúng tài khoản thử và role STUDENT. **PASS Google kết hợp OTP thật.** Không lưu OTP hay session ID. Gửi lại OTP thật vẫn chờ kiểm tra riêng.
+
 - 15/12/2026: Nghiệm thu Google thật bằng tài khoản đã liên kết `demo.student`; callback quay về dashboard, `/api/auth/me` trả HTTP 200 và role STUDENT. **PASS Google thật khi OTP chưa bật.** Tài khoản thử riêng có bật OTP và đã liên kết Google; nghiệm thu Google + OTP chờ giới hạn 3 lượt gửi/15 phút.
 
 - 15/12/2026: Người dùng xác nhận đăng nhập bằng **mật khẩu mới và OTP** thành công. Từ dashboard thực, `GET /api/auth/me` trả HTTP 200, đúng tài khoản thử và role STUDENT. Mật khẩu ban đầu bị từ chối HTTP 401 sau khôi phục: **PASS khôi phục và đăng nhập lại**. Gửi lại OTP thật và Google + OTP thật vẫn cần kiểm tra riêng.
@@ -18,7 +24,7 @@
 - Gửi và tiêu thụ mã xác minh email, đăng nhập và khôi phục thật đã được ghi nhận trong cơ sở dữ liệu; **CHƯA HOÀN TẤT** nghiệm thu phiên đăng nhập, gửi lại và khôi phục qua giao diện. Không đồng nhất SMTP nhận kết nối với thư đến hộp nhận.
 - Giới hạn gửi 3 thư trong 15 phút áp dụng chung theo tài khoản và IP. Khi nghiệm thu thật, xác minh email, đăng nhập, gửi lại và khôi phục có thể phải chờ hết cửa sổ giới hạn; không sửa dữ liệu để giả lập kết quả thật.
 
-**Ngày 14/12/2026. Trạng thái: CHƯA HOÀN THÀNH nghiệm thu OTP thật.** SMTP thực đã kết nối TLS và xác thực thành công; thư thử đã nhận, còn xác nhận mã OTP thật đang chờ.
+**Ngày 14–15/12/2026. Trạng thái: HOÀN THÀNH sau nghiệm thu bổ sung Ngày 8.** SMTP thật, 2FA, khôi phục mật khẩu, Google + OTP và gửi lại mã thật đã được xác minh như cập nhật phía trên.
 
 ## Kết quả
 
