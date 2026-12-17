@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Isolated lifecycle for NEW tests. Legacy tests use their own fixed schemas.
+// Isolated lifecycle for test databases and temporary runtime artifacts.
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 function fail(string $message): never { fwrite(STDERR, $message . PHP_EOL); exit(1); }
@@ -60,7 +60,7 @@ function privateState(string $id): array {
     return $state;
 }
 function executeChild(array $command, array $env, string $log): int {
-    $process = proc_open($command, [0 => ['file', PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null', 'r'], 1 => ['file', $log, 'a'], 2 => ['file', $log, 'a']], $pipes, dirname(__DIR__), $env, ['bypass_shell' => true]);
+    $process = proc_open($command, [0 => ['file', PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null', 'r'], 1 => ['file', $log, 'a'], 2 => ['redirect', 1]], $pipes, dirname(__DIR__), $env, ['bypass_shell' => true]);
     if (!is_resource($process)) { throw new RuntimeException('Could not start test process.'); }
     return proc_close($process);
 }
@@ -72,6 +72,15 @@ function cleanup(PDO $pdo, string $id, array $state, bool $discardFailed = false
     }
     if (connections($pdo, $name) !== 0) { throw new RuntimeException('Database has active connections; retained.'); }
     $pdo->exec('DROP DATABASE ' . quotedDb($name));
+    foreach (['-sessions', '-work'] as $suffix) {
+        $root = realpath(dirname(statePath($id)));
+        $directory = $root . DIRECTORY_SEPARATOR . $id . $suffix;
+        if (!is_dir($directory) || realpath($directory) !== $directory || is_link($directory)) continue;
+        foreach (new FilesystemIterator($directory) as $file) {
+            if ($file->isFile() && !$file->isLink()) unlink($file->getPathname());
+        }
+        if (!(new FilesystemIterator($directory))->valid()) rmdir($directory);
+    }
 }
 
 try {
@@ -102,6 +111,11 @@ try {
         $env = getenv();
         $env['THPT_DB_DATABASE'] = $name;
         $env['APP_ENV'] = 'test';
+        $env['THPT_SESSION_PATH'] = $directory . '/' . $id . '-sessions';
+        $env['THPT_TEST_WORK_DIR'] = $directory . '/' . $id . '-work';
+        foreach ([$env['THPT_SESSION_PATH'], $env['THPT_TEST_WORK_DIR']] as $runDirectory) {
+            if (!mkdir($runDirectory, 0700)) throw new RuntimeException('Could not create per-run runtime directory.');
+        }
         $log = $directory . '/' . $id . '.log';
         echo 'RUN_ID=' . $id . PHP_EOL . 'DATABASE=' . $name . PHP_EOL . 'PRIVATE_LOG=' . $log . PHP_EOL;
         // The legacy migration runner uses one global schema lock even for

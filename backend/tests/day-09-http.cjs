@@ -1,8 +1,9 @@
 const {spawnSync}=require('node:child_process');
 const crypto=require('node:crypto'),path=require('node:path'),assert=require('node:assert/strict');
 const tag=crypto.randomBytes(6).toString('hex'),pass=crypto.randomBytes(20).toString('hex'),prefix='D9-'+tag.toUpperCase();
-const isolated=/^thpt_tmp_[a-f0-9]{24}$/.test(process.env.THPT_DB_DATABASE||'');
-const env={...process.env,THPT_DB_DATABASE:isolated?process.env.THPT_DB_DATABASE:'thpt_day09_test'},port=isolated?Number(process.env.THPT_TEST_PORT):18019;let count=0,stage='setup',created=false;
+if (process.env.APP_ENV !== 'test' || !/^thpt_tmp_[a-f0-9]{24}$/.test(process.env.THPT_DB_DATABASE || '')) throw Error('Run with test-db-run.php and day-08-10-isolated.cjs');
+
+const env={...process.env},port=Number(process.env.THPT_TEST_PORT);let count=0,stage='setup',created=false;
 function cli(action){let r=spawnSync(process.env.THPT_TEST_PHP||'C:/xampp1/php/php.exe',[path.join(__dirname,'day-09-fixture.php')],{input:JSON.stringify({tag,password:pass,action}),env});if(r.status!==0) throw Error('fixture '+action+' failed');}
 class Client {
  constructor(){this.cookie='';}

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 require __DIR__.'/day-08-10-guard.php';
-try {$db=day0810Database(['thpt_day06_test']);} catch (Throwable) {exit(2);}
+try {$db=day0810Database();} catch (Throwable) {exit(2);}
 spl_autoload_register(static function ($class) {
     if (str_starts_with($class,'App\\')) {
         $file=dirname(__DIR__).'/src/'.str_replace('\\','/',substr($class,4)).'.php';

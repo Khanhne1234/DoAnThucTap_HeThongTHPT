@@ -1,13 +1,14 @@
-// TEST ONLY: thpt_day06_test must be disposable and exclusively available; never point this script at a production database.
+// Run inside the corresponding test-db-run.php utility invocation.
 ﻿const {spawn,spawnSync}=require('node:child_process');
 const {createRequire}=require('node:module');
 const path=require('node:path'),fs=require('node:fs'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const {chromium}=(process.env.THPT_PLAYWRIGHT_PACKAGE ? createRequire(process.env.THPT_PLAYWRIGHT_PACKAGE)('playwright') : require('playwright'));
 const root=path.resolve(__dirname,'../..'),backend=path.join(root,'backend'),frontend=path.join(root,'frontend');
-const isolated=/^thpt_tmp_[a-f0-9]{24}$/.test(process.env.THPT_DB_DATABASE||'');
-const out=process.env.THPT_EVIDENCE_DIRECTORY || (isolated ? path.join(require('node:os').tmpdir(),'thpt-isolated-ui-evidence',process.env.THPT_DB_DATABASE) : path.join(root,'docs/progress/day-08/giao-dien'));fs.mkdirSync(out,{recursive:true});
+if (process.env.APP_ENV !== 'test' || !/^thpt_tmp_[a-f0-9]{24}$/.test(process.env.THPT_DB_DATABASE || '')) throw Error('Run with test-db-run.php and day-08-10-isolated.cjs');
+
+const out=process.env.THPT_EVIDENCE_DIRECTORY || process.env.THPT_TEST_WORK_DIR;fs.mkdirSync(out,{recursive:true});
 const tag=crypto.randomBytes(6).toString('hex'),pass=crypto.randomBytes(24).toString('hex'), prefix='D8-'+tag.toUpperCase();
-const backendPort=isolated?Number(process.env.THPT_TEST_PORT):18018,vitePort=isolated?Number(process.env.THPT_TEST_UI_PORT):5174,base='http://127.0.0.1:'+vitePort;const env={...process.env,THPT_DB_DATABASE:isolated?process.env.THPT_DB_DATABASE:'thpt_day06_test'};let server,vite,browser,created=false;
+const backendPort=Number(process.env.THPT_TEST_PORT),vitePort=Number(process.env.THPT_TEST_UI_PORT),base='http://127.0.0.1:'+vitePort;const env={...process.env};let server,vite,browser,created=false;
 const fixtureFile=path.join(backend,'tests','day-08-ui-fixture-'+tag+'.local.php');
 let fixtureSource=fs.readFileSync(path.join(backend,'tests','day-08-fixture.php'),'utf8').replace("['ACADEMIC_AFFAIRS','MANAGEMENT','STUDENT']", "['ACADEMIC_AFFAIRS','MANAGEMENT','STUDENT','GUARDIAN','SUBJECT_TEACHER','HOMEROOM_TEACHER']");
 fixtureSource=fixtureSource.replace("    $custom='D8ROLE'", "    run($db,'INSERT INTO users(username,password_hash,is_active) VALUES(?,?,1)',['d8-'.$tag.'-TEACHER',password_hash($in['password'],PASSWORD_DEFAULT)]);\n    $dualId=$db->lastInsertId();\n    run($db,\"INSERT INTO user_roles(user_id,role_id) SELECT ?,id FROM roles WHERE code IN ('SUBJECT_TEACHER','HOMEROOM_TEACHER')\",[$dualId]);\n    $custom='D8ROLE'");
@@ -21,9 +22,9 @@ async function ready(page,url){await page.goto(base+''+url,{waitUntil:'domconten
 async function requireFree(port){await new Promise((resolve,reject)=>{const net=require('node:net');const check=net.createServer();check.once('error',()=>reject(new Error('Test port '+port+' is already in use')));check.listen(port,'127.0.0.1',()=>check.close(resolve));});}
 (async()=>{try{
  await requireFree(backendPort);await requireFree(vitePort);fixture('create');created=true;
- server=spawn((process.env.THPT_PHP || 'C:/xampp1/php/php.exe'),['-S','127.0.0.1:'+backendPort,'-t','public',isolated?'tests/day-08-isolated-router.php':'public/index.php'],{cwd:backend,env,stdio:'ignore'});
+ server=spawn((process.env.THPT_PHP || 'C:/xampp1/php/php.exe'),['-S','127.0.0.1:'+backendPort,'-t','public','tests/day-08-isolated-router.php'],{cwd:backend,env,stdio:'ignore'});
  vite=spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port',String(vitePort),'--strictPort','--bypass-lock'],{cwd:frontend,env:{...env,API_TARGET:'http://127.0.0.1:'+backendPort},stdio:'ignore'});
- await waitFor(base+'/');if(isolated){const probe=await fetch(base+'/api/__test/database');if(!probe.ok||(await probe.json()).database!==env.THPT_DB_DATABASE)throw Error('Test server database verification failed');}
+ await waitFor(base+'/');const probe=await fetch(base+'/api/__test/database');if(!probe.ok||(await probe.json()).database!==env.THPT_DB_DATABASE)throw Error('Test server database verification failed');
  browser=await chromium.launch({headless:true,executablePath:(process.env.THPT_BROWSER || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe')});
  const ctx=await browser.newContext({viewport:{width:1440,height:900}});await auth(ctx,'ACADEMIC_AFFAIRS');
  const yr=6200+parseInt(tag.slice(0,3),16)%1200;
@@ -57,7 +58,3 @@ async function requireFree(port){await new Promise((resolve,reject)=>{const net=
  assert.deepEqual(errors,[]);console.log('PASS no browser page errors');
  }finally{if(browser)await browser.close();if(vite)vite.kill();if(server)server.kill();if(created){fixture('cleanup');console.log('PASS fixture cleanup')} if(fs.existsSync(fixtureFile))fs.unlinkSync(fixtureFile); }
 })().catch(e=>{console.error('FAIL '+e.stack);process.exitCode=1});
-
-
-
-

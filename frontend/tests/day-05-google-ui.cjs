@@ -96,11 +96,17 @@ function check(label, condition) {
     ['invalid_client', /did not recognize/],
     ['redirect_uri_mismatch', /return address/],
     ['invalid_token', /could not be verified/],
+    ['token_not_yet_valid', /Sync the server clock/],
   ]) {
     await page.goto('http://127.0.0.1:5173/login?google=' + code);
     await page.getByText(message).waitFor();
     check('English retained on callback: ' + code, await page.locator('html').getAttribute('lang') === 'en');
   }
+  await page.getByRole('combobox').selectOption('vi');
+  await page.goto('http://127.0.0.1:5173/login?google=token_not_yet_valid');
+  await page.getByText(/đồng bộ ngày và giờ trên máy chủ/).waitFor();
+  check('Vietnamese clock error instructs server time sync', await page.locator('html').getAttribute('lang') === 'vi');
+  await page.getByRole('combobox').selectOption('en');
 
   stage = 'link reauthentication';
   signedIn = true;

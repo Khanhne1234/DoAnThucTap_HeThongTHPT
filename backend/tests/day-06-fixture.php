@@ -4,7 +4,7 @@ if (PHP_SAPI !== 'cli') exit(2);
 require dirname(__DIR__).'/src/Database/Connection.php';
 require __DIR__.'/auth-test-guard.php';
 $p=App\Database\Connection::open();
-requireAuthTestDatabase($p, ['thpt_day06_test']);
+requireAuthTestDatabase($p);
 $d=json_decode(stream_get_contents(STDIN),true,8,JSON_THROW_ON_ERROR);
 if (!preg_match('/^d6-[a-f0-9]+$/D',$d['name'])) exit(2);
 $q=$p->prepare('SELECT id FROM users WHERE username=?');

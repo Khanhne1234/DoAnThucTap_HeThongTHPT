@@ -6,6 +6,7 @@ import { useCatalogPermissions } from '../../features/catalogs/CatalogContext.js
 import { useTeacherPermissions } from '../../features/teachers/TeacherContext.jsx';
 import { useProfilePermissions } from '../../features/profiles/ProfileContext.jsx';
 import { useClassPermissions } from '../../features/classes/ClassContext.jsx';
+import { scrollCurrentPageToTop } from './scrollCurrentPage.js';
 
 export default function MobileBottomNav({ roleCodes, selectedRole }) {
   const { t } = useTranslation();
@@ -22,14 +23,14 @@ export default function MobileBottomNav({ roleCodes, selectedRole }) {
   ].filter(Boolean);
   return <nav className="mobile-bottom-nav" aria-label={t('dashboardNav.navigation')}
     style={{ gridTemplateColumns: `repeat(${shortcuts.length + 2}, minmax(0, 1fr))` }}>
-    <NavLink to={home} end><House size={19} strokeWidth={1.5} /><span>{t('dashboardNav.dashboard')}</span></NavLink>
+    <NavLink to={home} end onClick={scrollCurrentPageToTop}><House size={19} strokeWidth={1.5} /><span>{t('dashboardNav.dashboard')}</span></NavLink>
     {shortcuts.map(item => {
       const Icon = item.icon;
-      if (item.to) return <NavLink key={item.key} to={item.to}><Icon size={19} strokeWidth={1.5} /><span>{t('dashboardNav.' + item.key)}</span></NavLink>;
+      if (item.to) return <NavLink key={item.key} to={item.to} onClick={scrollCurrentPageToTop}><Icon size={19} strokeWidth={1.5} /><span>{t('dashboardNav.' + item.key)}</span></NavLink>;
       return <span key={item.key} className="mobile-bottom-disabled" aria-disabled="true" title={t('dashboardNav.developing')}>
         <Icon size={19} strokeWidth={1.5} /><span>{t('dashboardNav.' + item.key)}</span><span className="visually-hidden">{t('dashboardNav.developing')}</span>
       </span>;
     })}
-    <NavLink to="/account/security"><UserRound size={19} strokeWidth={1.5} /><span>{t('dashboardNav.settings')}</span></NavLink>
+    <NavLink to="/account/security" onClick={scrollCurrentPageToTop}><UserRound size={19} strokeWidth={1.5} /><span>{t('dashboardNav.settings')}</span></NavLink>
   </nav>;
 }

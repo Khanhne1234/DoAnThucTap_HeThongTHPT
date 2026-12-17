@@ -8,10 +8,11 @@
   --dashboard-blue: #1661a7;
   --dashboard-gold: #e8ac38;
 }
-.dashboard-shell { min-height: 100vh; display: flex; background: var(--dashboard-canvas); color: var(--dashboard-ink); }
+.dashboard-shell { min-height: 100vh; min-height: 100dvh; display: flex; background: var(--dashboard-canvas); color: var(--dashboard-ink); }
 .dashboard-desktop-sidebar { flex: 0 0 252px; width: 252px; background: var(--dashboard-navy); }
 .dashboard-shell.sidebar-collapsed .dashboard-desktop-sidebar { flex-basis: 76px; width: 76px; }
-.school-sidebar { position: sticky; top: 0; display: flex; flex-direction: column; width: 252px; height: 100vh; height: 100dvh; background: var(--dashboard-navy); color: #e9f0f7; }
+/* Keep the menu's internal overflow out of the document's scroll height. */
+.school-sidebar { position: sticky; top: 0; display: flex; flex-direction: column; width: 252px; height: 100vh; height: 100dvh; overflow: hidden; overflow: clip; background: var(--dashboard-navy); color: #e9f0f7; }
 .school-sidebar.is-collapsed { width: 76px; }
 .sidebar-brand { position: relative; min-height: 90px; display: flex; align-items: center; gap: 12px; padding: 16px; border-bottom: 1px solid rgb(255 255 255 / 12%); }
 .sidebar-brand img { width: 54px; height: 54px; object-fit: contain; background: white; border-radius: 8px; flex: none; }
@@ -19,10 +20,9 @@
 .sidebar-brand strong, .sidebar-brand span { display: block; }
 .sidebar-brand strong { font-size: 14px; line-height: 1.4; color: white; }
 .sidebar-brand span { margin-top: 4px; font-size: 11px; line-height: 1.3; color: #b4c6d7; }
-.sidebar-collapse { position: absolute; right: -14px; top: 33px; z-index: 3; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 1px solid var(--dashboard-line); border-radius: 50%; background: white; color: var(--dashboard-ink); }
 .school-sidebar.is-collapsed .sidebar-brand { justify-content: center; padding-inline: 12px; }
 .school-sidebar.is-collapsed .sidebar-brand img { width: 44px; height: 44px; }
-.sidebar-scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 8px 12px 24px; scrollbar-color: #70879d transparent; scrollbar-width: thin; }
+.sidebar-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 12px 24px; scrollbar-color: #70879d transparent; scrollbar-width: thin; }
 .sidebar-group { margin-top: 16px; }
 .sidebar-group h2 { margin: 0 8px 8px; color: #aabed1; font-size: 11px; line-height: 16px; font-weight: 500; }
 .sidebar-item { display: flex; align-items: center; min-height: 39px; gap: 12px; margin: 2px 0; padding: 8px 10px; border-left: 3px solid transparent; border-radius: 6px; color: #d6e3ef; text-decoration: none; font-size: 13px; line-height: 18px; }

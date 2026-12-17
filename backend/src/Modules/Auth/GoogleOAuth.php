@@ -6,6 +6,7 @@ namespace App\Modules\Auth;
 use App\Database\Connection;
 use App\Http\HttpException;
 use App\Http\Middleware\Authenticate;
+use Firebase\JWT\BeforeValidException;
 use Firebase\JWT\JWK;
 use Firebase\JWT\JWT;
 use PDO;
@@ -278,6 +279,8 @@ final class GoogleOAuth
             $keys = self::request(self::KEYS);
             try {
                 $identity = self::validateToken($token['id_token'], $keys, $config['client_id'], $pending['nonce']);
+            } catch (BeforeValidException) {
+                self::redirect($origin, $mode, 'token_not_yet_valid');
             } catch (\Throwable) {
                 self::redirect($origin, $mode, 'invalid_token');
             }

@@ -2,14 +2,14 @@ const {spawnSync}=require('node:child_process');
 const crypto=require('node:crypto');
 const path=require('node:path');
 const assert=require('node:assert/strict');
-const fs=require('node:fs');
 const tag=crypto.randomBytes(6).toString('hex');
 const pass=crypto.randomBytes(20).toString('hex');
 const prefix='D8-'+tag.toUpperCase();
 const fixture=path.join(__dirname,'day-08-fixture.php');
-const isolated=/^thpt_tmp_[a-f0-9]{24}$/.test(process.env.THPT_DB_DATABASE||'');
-const env={...process.env,THPT_DB_DATABASE:isolated?process.env.THPT_DB_DATABASE:'thpt_day06_test'};
-const firstPort=isolated?Number(process.env.THPT_TEST_PORT):18008,secondPort=isolated?Number(process.env.THPT_TEST_PORT_2):18009;
+if (process.env.APP_ENV !== 'test' || !/^thpt_tmp_[a-f0-9]{24}$/.test(process.env.THPT_DB_DATABASE || '')) throw Error('Run with test-db-run.php and day-08-10-isolated.cjs');
+
+const env={...process.env};
+const firstPort=Number(process.env.THPT_TEST_PORT),secondPort=Number(process.env.THPT_TEST_PORT_2);
 let stage='setup',count=0,created=false;
 function cli(action,extra={}) {
   const r=spawnSync(process.env.THPT_TEST_PHP || 'C:/xampp1/php/php.exe',[fixture],{input:JSON.stringify({tag,password:pass,action,...extra}),env});
@@ -121,8 +121,6 @@ function status(r,s,code) {return r.statusCode===s && (!code||r.code===code)}
 })().catch(e=>{console.error('FAIL '+stage+': '+e.message);process.exitCode=1}).finally(()=>{
   if(created){try{
     cli('cleanup');
-    const mail=path.join(__dirname,'../storage/private/day06-test-mailbox',crypto.createHash('sha256').update('d6-'+tag+'@example.invalid').digest('hex'));
-    if(fs.existsSync(mail))fs.unlinkSync(mail);
     console.log('Fixture cleanup complete');
   }catch{console.error('Fixture cleanup failed');process.exitCode=1}}
 });

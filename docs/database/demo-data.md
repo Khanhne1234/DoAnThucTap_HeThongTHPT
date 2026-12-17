@@ -10,7 +10,7 @@ $env:THPT_SEED_DEMO = '1'
 & 'C:\xampp1\php\php.exe' database/seeds/demo-timetables-day12.php
 ```
 
-Script chỉ chạy CLI trên host loopback với database `thpt_management` hoặc database test riêng `thpt_day12_seed_test`. Lịch mẫu gọi trực tiếp nghiệp vụ kiểm tra, tạo nháp và công bố, có khóa giao dịch và kiểm tra trùng như API. Nếu có lịch đã tồn tại, dữ liệu bị sửa hoặc xung đột, script không ghi đè. Nếu một bản nháp được tạo nhưng chưa công bố do lỗi hoặc xung đột phát sinh, kết quả báo `pending_review`; lần chạy lại không tự công bố bản nháp có thể đã được người dùng chỉnh sửa. Cần xem và xử lý thủ công bản nháp đó.
+Script chỉ chạy CLI trên host loopback với database `thpt_management` hoặc schema tạm đang được sở hữu bởi `test-db-run.php`. Lịch mẫu gọi trực tiếp nghiệp vụ kiểm tra, tạo nháp và công bố, có khóa giao dịch và kiểm tra trùng như API. Nếu có lịch đã tồn tại, dữ liệu bị sửa hoặc xung đột, script không ghi đè. Nếu một bản nháp được tạo nhưng chưa công bố do lỗi hoặc xung đột phát sinh, kết quả báo `pending_review`; lần chạy lại không tự công bố bản nháp có thể đã được người dùng chỉnh sửa. Cần xem và xử lý thủ công bản nháp đó.
 
 Lần chạy development ngày 15/12/2026 tạo **9 khung tiết và 60 tiết đã công bố**, từ 14/12 đến 25/12/2026, cho 10A1, 11A1 và 12A1. Mỗi lớp có sáu môn Toán, Ngữ văn, Tiếng Anh, Vật lý, Hóa học và Sinh học; mỗi môn dùng phân công và phòng hợp lệ. Lần chạy lại tạo 0 bản ghi, không có bản nháp chờ; đối chiếu khoảng giờ thực tế không phát hiện trùng lớp, giáo viên hoặc phòng.
 
@@ -26,7 +26,7 @@ $env:THPT_SEED_DEMO = '1'
 & 'C:\xampp1\php\php.exe' database/seeds/demo-subject-teachers-day12.php
 ```
 
-Seeder chỉ hoạt động qua CLI trên database development loopback `thpt_management` hoặc DB test riêng `thpt_day12_seed_test`. Bốn tài khoản mới `demo.literature`, `demo.physics`, `demo.chemistry`, `demo.biology` chỉ có vai trò giáo viên bộ môn. GV Ngữ văn là hồ sơ hư cấu mới; ba tài khoản còn lại liên kết hồ sơ mẫu Vật lý/Hóa/Sinh chưa có tài khoản. Không thay đổi quyền hay thông tin bảo mật của bảy tài khoản cũ và không gửi email. Mật khẩu ngẫu nhiên chỉ lưu tại `backend/storage/private/dev-day12-users.local.json` trên máy phát triển, đã được Git bỏ qua; không sao chép vào báo cáo.
+Seeder chỉ hoạt động qua CLI trên database development loopback `thpt_management` hoặc schema tạm đang được sở hữu bởi `test-db-run.php`. Bốn tài khoản mới `demo.literature`, `demo.physics`, `demo.chemistry`, `demo.biology` chỉ có vai trò giáo viên bộ môn. GV Ngữ văn là hồ sơ hư cấu mới; ba tài khoản còn lại liên kết hồ sơ mẫu Vật lý/Hóa/Sinh chưa có tài khoản. Không thay đổi quyền hay thông tin bảo mật của bảy tài khoản cũ và không gửi email. Mật khẩu ngẫu nhiên chỉ lưu tại `backend/storage/private/dev-day12-users.local.json` trên máy phát triển, đã được Git bỏ qua; không sao chép vào báo cáo.
 
 Sau lần chạy đầu: **7 hồ sơ giáo viên, 18 phân công bộ môn**, gồm 12 phân công mới cho bốn môn Ngữ văn/Vật lý/Hóa/Sinh ở các lớp 10A1, 11A1, 12A1 trong học kỳ hiện hành. Chạy lại không thêm hoặc ghi đè dữ liệu. Thử nghiệm trên database riêng xác nhận giữ vai trò và mật khẩu cũ, không khôi phục phân công đã ngừng hay thay đổi trạng thái giáo viên đã chỉnh sửa; từ chối môi trường production. Các con số ở mục Ngày 11 bên dưới là ảnh chụp trước bổ sung này.
 
@@ -38,7 +38,7 @@ Sau migration 011–012, chạy seed bổ sung từ `backend/` với `APP_ENV=de
 & 'C:\xampp1\php\php.exe' database/seeds/demo-classes-day11.php
 ```
 
-Script chỉ chạy CLI với host loopback, database `thpt_management` hoặc database test riêng `thpt_day11_seed_test`. Script khóa giao dịch chung, dùng marker `demo11:` và không ghi đè bản ghi đã tồn tại. Hai hồ sơ hư cấu `D11-HS016` và `D11-HS017` được để chưa xếp lớp để thực hành. Các lớp 10A2, 11A2, 12A2 được bổ sung khi không xung đột; không di chuyển học sinh có lớp. Chỉ bổ sung phân công khi giáo viên có môn chính và role bộ môn phù hợp, không cấp thêm role hoặc tạo tài khoản. Ở thời điểm kết thúc Ngày 11, GV004–GV006 chưa liên kết tài khoản có role bộ môn; GV002 chỉ có role chủ nhiệm. Bốn môn còn thiếu đã được bổ sung bằng seeder riêng của Ngày 12 như mô tả ở trên, không nâng quyền tài khoản cũ.
+Script chỉ chạy CLI với host loopback, database `thpt_management` hoặc schema tạm đang được sở hữu bởi `test-db-run.php`. Script khóa giao dịch chung, dùng marker `demo11:` và không ghi đè bản ghi đã tồn tại. Hai hồ sơ hư cấu `D11-HS016` và `D11-HS017` được để chưa xếp lớp để thực hành. Các lớp 10A2, 11A2, 12A2 được bổ sung khi không xung đột; không di chuyển học sinh có lớp. Chỉ bổ sung phân công khi giáo viên có môn chính và role bộ môn phù hợp, không cấp thêm role hoặc tạo tài khoản. Ở thời điểm kết thúc Ngày 11, GV004–GV006 chưa liên kết tài khoản có role bộ môn; GV002 chỉ có role chủ nhiệm. Bốn môn còn thiếu đã được bổ sung bằng seeder riêng của Ngày 12 như mô tả ở trên, không nâng quyền tài khoản cũ.
 
 Kết quả local sau seed: **6 lớp, 17 học sinh, 13 xếp lớp, 6 phân công bộ môn và 2 phân công chủ nhiệm**. HS001 vẫn thuộc 11A1, chủ nhiệm GV002. Seed thêm 3 lớp, 2 học sinh chưa xếp lớp và 5 phân công; chạy lại không thêm. Trên DB test riêng, thử sửa tên lớp, vô hiệu phân công và xóa học sinh mẫu rồi chạy lại: các thay đổi đều được giữ; fixture đã dọn, không xóa database test. Mỗi bản ghi seed có marker để nhận diện; seed CLI không mạo nhận người dùng làm tác giả trong bảng nhật ký thao tác API.
 
@@ -55,7 +55,7 @@ $env:THPT_SEED_DEMO = '1'
 & 'C:\xampp1\php\php.exe' database/seeds/demo-student-guardian-data.php
 ```
 
-Các script chỉ chạy bằng CLI khi hai biến trên được khai báo; host phải là loopback và tên database phải là `thpt_management` hoặc DB test được cho phép rõ ràng (`thpt_day09_seed_test`/`thpt_day10_seed_test` đối với script Ngày 9; `thpt_day10_seed_test` đối với script Ngày 10). Không hỗ trợ seed từ HTTP. Chỉ chạy với môi trường phát triển đã xác minh; không dùng trên production.
+Các script chỉ chạy bằng CLI khi hai biến trên được khai báo; host phải là loopback và tên database phải là `thpt_management` hoặc schema tạm đang được sở hữu bởi `test-db-run.php` với `APP_ENV=test`. Không hỗ trợ seed từ HTTP. Chỉ chạy với môi trường phát triển đã xác minh; không dùng trên production.
 
 Script sử dụng transaction và khóa seed; tra cứu user/role theo username, không tạo hay đổi tài khoản, mật khẩu, quyền, Google OAuth hoặc thiết lập 2FA. Bản ghi đã tồn tại không bị ghi đè. Marker `demo09:` trong `catalog_seed_state` xác định các bản ghi/quan hệ do script tạo; nếu mã phổ biến đã bị dùng thì thử mã tiền tố `D9-`, nếu cả hai xung đột thì bỏ qua và thông báo. Nếu tài khoản đã liên kết hồ sơ khác không do script tạo, script bỏ qua để bảo toàn hồ sơ. Các quan hệ đã được tạo/nhận diện không tự tạo lại khi người dùng xóa về sau.
 
@@ -91,8 +91,16 @@ Seeder Ngày 10 chạy trên DB test riêng và DB phát triển: lần đầu t
 
 ## Dữ liệu đề xuất lịch dạy minh họa Ngày 13
 
-Sau migration 014, chạy `database/seeds/demo-schedule-requests-day13.php` từ backend với `APP_ENV=development` và `THPT_SEED_DEMO=1`. Script chỉ cho phép DB local `thpt_management` hoặc DB test riêng `thpt_day13_seed_test`, dùng transaction và marker `demo13:request:*`; chạy lại không tạo trùng hay ghi đè nội dung đã chỉnh sửa. Chỉ dùng dữ liệu hư cấu, không thay đổi user/mật khẩu/OAuth/OTP và không gửi thư.
+Sau migration 014, chạy `database/seeds/demo-schedule-requests-day13.php` từ backend với `APP_ENV=development` và `THPT_SEED_DEMO=1`. Script chỉ cho phép DB local `thpt_management` hoặc schema tạm đang được sở hữu bởi `test-db-run.php`, dùng transaction và marker `demo13:request:*`; chạy lại không tạo trùng hay ghi đè nội dung đã chỉnh sửa. Chỉ dùng dữ liệu hư cấu, không thay đổi user/mật khẩu/OAuth/OTP và không gửi thư.
 
 Lần chạy dev tạo 10 đề xuất: 3 DRAFT (gồm hai mẫu xung đột), một SUBMITTED, một REVISION_REQUIRED, một PENDING_APPROVAL, một APPROVED, một REJECTED, một WITHDRAWN và một PUBLISHED. Hai đề xuất nháp minh họa xung đột chưa công bố; cả hai phát hiện trùng giáo viên/phòng. Lịch đã công bố tăng từ 60 lên 61: 60 lịch trước được giữ, một tiết mới được seed qua service lịch; không phát hiện xung đột trong 61 tiết công bố. Có sẵn đề xuất chờ Giáo vụ và Ban Giám hiệu để thực hành.
 
 History demo dùng `actor_user_id=NULL`, `action=seed_example` và comment nêu rõ do seed CLI, không giả mạo hành động người thật. Bảng lịch cũ yêu cầu actor không null nên tiết seed công bố ghi actor kỹ thuật `demo.academic` với ghi chú seed CLI; đây không phải khẳng định tài khoản đó đã thao tác. Thử trên database test riêng với ba trường hợp đủ hồ sơ: chạy lại không ghi đè lý do/trạng thái đã sửa; bảy trường hợp không đủ hồ sơ test được bỏ qua; test fixture đã dọn. Trên dev, 10/10 trường hợp được tạo và lần chạy lại thêm 0.
+
+## Chuyên cần Ngày 15
+
+Sau migration 015, đặt `APP_ENV=development`, `THPT_SEED_DEMO=1`, chạy `php database/seeds/demo-attendance-day15.php` từ `backend/`. Seeder chỉ nhận lịch hư cấu đánh dấu từ Ngày 12, đã công bố và đã đến giờ; lấy danh sách từ xếp lớp đúng ngày. Lần chạy lại không sửa sổ đã có và luôn chừa ít nhất tiết đủ điều kiện mới nhất theo mỗi lớp để thực hành. Actor `demo.academic` đại diện tác vụ CLI. Không tạo hay cập nhật tài khoản, không thay OAuth/OTP/SMTP. Trên môi trường test, dùng chuỗi tái tạo trong [kiểm kê cleanup](test-cleanup.md).
+
+## Sổ điểm và nhận xét Ngày 16–17
+
+Sau migration 017, với `APP_ENV=development` và `THPT_SEED_DEMO=1`, chạy lần lượt [seed sổ điểm](../../backend/database/seeds/demo-gradebooks-day16.php) (nếu chưa có) và [seed nhận xét](../../backend/database/seeds/demo-grade-comments-day17.php) từ backend. Dùng bộ xếp lớp, phân công và thời khóa biểu demo còn hiệu lực; nhận xét chừa các học sinh chưa nhập và bỏ qua sổ đã có bản ghi nhận xét, kể cả mục đã xóa nội dung. Actor demo là tài khoản kỹ thuật đại diện tác vụ seed. Không tạo thêm tài khoản hay thay điểm cũ. [Kết quả và ảnh mẫu](../progress/day-17.md).

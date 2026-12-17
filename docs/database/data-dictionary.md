@@ -318,6 +318,15 @@ Bổ sung Ngày 3: bảng **login_limits** đã triển khai bằng 005_login_li
 
 Migration 006 thêm liên kết danh tính: id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PK; user_id BIGINT UNSIGNED NOT NULL FK users(id) ON DELETE/UPDATE RESTRICT; provider VARCHAR(20) NOT NULL và provider_subject VARCHAR(255) NOT NULL dùng CHARACTER SET ascii COLLATE ascii_bin; provider_email VARCHAR(254) NOT NULL; created_at, updated_at DATETIME NOT NULL. UNIQUE(provider, provider_subject) chặn Google sub liên kết hai user, UNIQUE(user_id, provider) chặn một user có hai Google. UNIQUE thứ hai cũng index user_id. Không lưu token. Email Google là metadata, không dùng làm khóa ghép user; chỉ hiển thị cho chính user đang xác thực.
 
+## Sổ điểm nội bộ — đã triển khai Ngày 16
+
+- `grade_books`: một bản ghi cho tổ hợp học kỳ/lớp/môn. Năm học lấy từ lớp và học kỳ; Backend yêu cầu năm khớp. Có trạng thái và phiên bản; sổ mới ở `draft`.
+- `grade_items`: cột điểm thuộc sổ, duy nhất theo loại và số thứ tự. Không lưu trọng số hoặc quy tắc tính trung bình chưa được xác nhận.
+- `grade_values`: khóa ghép cột điểm/học sinh; giữ xếp lớp gốc, ngày đánh giá và điểm `DECIMAL(4,2)` trong [0, 10]. NULL là chưa nhập hoặc đã dỡ điểm; 0 là điểm thật.
+- `grade_value_history`: sự kiện chỉ ghi thêm, khóa ngoại theo ô điểm; lưu actor, thời gian, điểm cũ và mới trong transaction cùng ô đã thay đổi.
+
+Xem [API và phạm vi hiển thị](../api/gradebooks.md).
+
 ## Thiết kế cho các ngày sau — CHƯA tạo bảng
 
 Các cột không có NULL là NOT NULL; PK BIGINT UNSIGNED tự tăng trừ khóa ghép/PK-FK. FK cùng kiểu BIGINT UNSIGNED, ON DELETE/UPDATE RESTRICT; thêm index mọi FK, index (student_id, thời gian) cho lịch sử, (status,thời gian) cho hàng đợi, (class_id,semester_id) cho dữ liệu theo phạm vi. Các giá trị JSON cần schema validation ở Backend. Tên cột rút gọn trong mô tả UNIQUE phải dùng tên cột đầy đủ khi triển khai SQL.
@@ -334,10 +343,6 @@ Các cột không có NULL là NOT NULL; PK BIGINT UNSIGNED tự tăng trừ kh�
 | timetable_events | id BIGINT PK; timetable_entry_id BIGINT FK timetable_entries; actor_id BIGINT FK users; event_type VARCHAR(30); old_room_id BIGINT FK rooms NULL; new_room_id BIGINT FK rooms NULL; reason TEXT; occurred_at DATETIME | Lịch sử đăng ký, duyệt, công bố, đổi phòng/hủy |
 | attendance_sessions | id BIGINT PK; class_id BIGINT FK classes; timetable_entry_id BIGINT FK timetable_entries NULL; session_date DATE; session_kind VARCHAR(20); starts_at TIME; ends_at TIME; recorded_by BIGINT FK users | Buổi hoặc tiết thực tế; liên kết timetable tùy chọn; UNIQUE(class_id,session_date,session_kind,starts_at) |
 | attendance_records | session_id BIGINT PK/FK attendance_sessions; student_id BIGINT PK/FK students; status VARCHAR(20); note TEXT NULL; updated_by BIGINT FK users | present/absent_excused/absent_unexcused/late; FK ghép chống trùng |
-| grade_books | id BIGINT PK; teaching_assignment_id BIGINT FK teaching_assignments UNIQUE; status VARCHAR(20); version INT; published_at DATETIME NULL | Sổ điểm theo phân công; trạng thái draft/locked/approved/published |
-| grade_items | id BIGINT PK; grade_book_id BIGINT FK grade_books; category VARCHAR(20); sequence_number INT; assessed_on DATE NULL; weight DECIMAL(5,2) NULL | category regular/midterm/final; UNIQUE(book,category,sequence); trọng số cần nhà trường xác nhận |
-| grade_values | id BIGINT PK; grade_item_id BIGINT FK grade_items; student_id BIGINT FK students; score DECIMAL(4,2) NULL; comment TEXT NULL; updated_by BIGINT FK users; version INT | UNIQUE(item,student); CHECK score IS NULL OR 0<=score<=10; NULL chưa nhập, 0 là điểm thật |
-| grade_value_history | id BIGINT PK; grade_value_id BIGINT FK grade_values; old_score DECIMAL(4,2) NULL; new_score DECIMAL(4,2) NULL; old_comment TEXT NULL; new_comment TEXT NULL; actor_id BIGINT FK users; reason TEXT; occurred_at DATETIME | Append-only, không ghi đè lịch sử |
 | grade_state_events | id BIGINT PK; grade_book_id BIGINT FK grade_books; from_status VARCHAR(20); to_status VARCHAR(20); actor_id BIGINT FK users; reason TEXT; occurred_at DATETIME | Append-only, gồm mở khóa, lý do bắt buộc |
 | academic_rule_versions | id BIGINT PK; code VARCHAR(30); version INT; definition_json JSON; approved_by BIGINT FK users NULL; approved_at DATETIME NULL | UNIQUE(code,version); quy tắc tính điểm/xếp hạng được xác nhận |
 | semester_results | id BIGINT PK; student_id BIGINT FK students; semester_id BIGINT FK semesters; rule_version_id BIGINT FK academic_rule_versions; average_score DECIMAL(4,2) NULL; rank_position INT NULL; comment TEXT NULL; status VARCHAR(20); version INT | UNIQUE(student,semester,version); snapshot kết quả đã duyệt/công bố |

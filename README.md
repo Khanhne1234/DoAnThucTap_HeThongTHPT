@@ -1,5 +1,9 @@
 # Hệ thống quản lý học sinh THPT
 
+## Điểm danh và chuyên cần — Ngày 15
+
+Từ lịch giảng dạy, mở chi tiết tiết đã công bố để **Điểm danh**. Menu **Chuyên cần** hiển thị báo cáo theo quyền; học sinh và phụ huynh xem theo từng tiết, trong đó phụ huynh có thể đổi học sinh liên kết. Xem [API và quy tắc thống kê](docs/api/attendance.md), [báo cáo triển khai](docs/progress/day-15.md) và [cách seed dữ liệu hư cấu](docs/database/demo-data.md#chuyên-cần-ngày-15).
+
 ## Hồ sơ học sinh và phụ huynh Ngày 10
 
 Giáo vụ quản lý hồ sơ và liên kết theo quyền; Ban Giám hiệu xem thông tin được phép; giáo viên chỉ xem học sinh trong phân công còn hiệu lực. Học sinh xem hồ sơ bản thân, phụ huynh xem các con có liên kết hợp lệ. Không tự cấp quyền bằng email hay số điện thoại. Đọc [API học sinh](docs/api/students.md), [API phụ huynh](docs/api/guardians.md), [schema và phạm vi](docs/database/student-guardian-profiles.md) và [thiết kế](docs/design/student-guardian-profiles.md).
@@ -92,29 +96,14 @@ Mở http://127.0.0.1:5173/login; sau đăng nhập đến /dashboard V1 theo ro
 
 ### Kiểm thử riêng
 
-Tạo database test riêng, không dùng dữ liệu thật:
+Từ thư mục `backend`, dùng utility để tự tạo schema ngẫu nhiên, chạy các fixture Auth/Google/OTP và dọn schema sau khi thành công. Không gửi thư thật và không dùng database ứng dụng:
 
 ```powershell
-& 'C:\xampp1\mysql\bin\mysql.exe' -u root -e "CREATE DATABASE IF NOT EXISTS thpt_day03_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+$env:APP_ENV = 'test'
+& 'C:\xampp1\php\php.exe' tests/test-db-run.php run -- C:/xampp1/php/php.exe tests/auth-per-run.php
 ```
 
-Trong **terminal kiểm thử riêng** (không đổi env của PHP/Vite chính), từ backend:
-
-```powershell
-$env:THPT_DB_DATABASE='thpt_day03_test'
-$env:THPT_SESSION_PATH='D:\HeThongQLTHPT\quan-ly-hoc-sinh-thpt\backend\storage\private\test-sessions'
-& 'C:\xampp1\php\php.exe' database/migrate.php
-& 'C:\xampp1\php\php.exe' -S 127.0.0.1:18003 -t public public/index.php
-```
-
-Terminal test thứ hai, từ backend:
-
-```powershell
-$env:THPT_DB_DATABASE='thpt_day03_test'
-& 'C:\xampp1\php\php.exe' tests/day-03.php
-```
-
-Test chỉ thao tác fixture trong DB test, xóa đúng hàng đã tạo theo khóa; test session và login_limits của DB test được dọn sau chạy. Không chạy song song nhiều bản test trên cùng DB. Test hết phiên mô phỏng last_activity cách đây 1801 giây trong file session test, vẫn dùng cấu hình timeout thật 1800 giây. Dừng API test bằng Ctrl+C khi xong.
+Xem [kiểm kê và các runner cách ly](docs/database/test-cleanup.md).
 
 Kiểm thử UI bằng Edge + Playwright (chạy từ gốc dự án, package công cụ cài vào TEMP, không thêm vào dependencies ứng dụng):
 
@@ -129,7 +118,7 @@ Script UI đọc mật khẩu trực tiếp từ tệp private, không in ra con
 
 ## Giao diện theo Figma — Ngày 4
 
-Từ Ngày 5 v2, /login hiển thị cả tài khoản trường và Google; /login/account chuyển về /login. AuthProvider, Session/CSRF và /health được giữ nguyên. Từ Ngày 7, /dashboard dùng layout V1; các dữ liệu nghiệp vụ chưa có API được đánh dấu Đang phát triển theo [kế hoạch 30 ngày](docs/ke-hoach-30-ngay.md).
+Từ Ngày 5 v2, /login hiển thị cả tài khoản trường và Google; /login/account chuyển về /login. AuthProvider, Session/CSRF và /health được giữ nguyên. Từ Ngày 7, /dashboard dùng layout V1; các dữ liệu nghiệp vụ chưa có API được đánh dấu Đang phát triển theo tiến độ dự án.
 
 - Từ Ngày 5, Google đọc cấu hình OAuth của máy. Xem [cài đặt và liên kết Google](docs/api/google-auth.md). Khi chưa nhập Client ID/Secret, dùng đăng nhập bằng tài khoản trường. Chọn Tiếng Việt hoặc English ở góc trên; hệ thống ghi nhớ lựa chọn. [Báo cáo kiểm thử Ngày 5](docs/progress/day-05.md).
 - /login/otp nhận trạng thái challenge từ API khi tài khoản đã bật OTP; nếu không có challenge sẽ không cho xác minh.

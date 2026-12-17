@@ -1,14 +1,13 @@
 <?php
 declare(strict_types=1);
 
-/** Restrict mutable authentication fixtures to their legacy DB or a live owned test run. */
-function requireAuthTestDatabase(PDO $pdo, array $legacy): void
+/** Restrict authentication fixtures to the active utility-owned test run. */
+function requireAuthTestDatabase(PDO $pdo): void
 {
     $database = getenv('THPT_DB_DATABASE');
     if (!is_string($database) || $pdo->query('SELECT DATABASE()')->fetchColumn() !== $database) {
         throw new RuntimeException('An explicit matching test database is required.');
     }
-    if (in_array($database, $legacy, true)) return;
     if (getenv('APP_ENV') !== 'test' || !preg_match('/\Athpt_tmp_([a-f0-9]{24})\z/', $database, $matches)) {
         throw new RuntimeException('This database is not an approved authentication test database.');
     }
@@ -27,10 +26,10 @@ function requireAuthTestDatabase(PDO $pdo, array $legacy): void
     }
 }
 
-function authTestSessionDirectory(string $legacyPath): string
+function authTestSessionDirectory(): string
 {
     $database = (string)getenv('THPT_DB_DATABASE');
-    if (!preg_match('/\Athpt_tmp_([a-f0-9]{24})\z/', $database, $matches)) return $legacyPath;
+    if (!preg_match('/\Athpt_tmp_([a-f0-9]{24})\z/', $database, $matches)) throw new RuntimeException('Invalid test database.');
     $expected = dirname(__DIR__) . '/storage/private/test-db-runs/' . $matches[1] . '-sessions';
     $actual = getenv('THPT_SESSION_PATH');
     if (!is_string($actual) || !is_dir($expected) || realpath($actual) !== realpath($expected)) {

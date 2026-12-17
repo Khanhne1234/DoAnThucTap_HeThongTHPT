@@ -1,20 +1,13 @@
 <?php
 declare(strict_types=1);
 
-// CLI demo seed calls the same validation, locking and audit paths as the API.
-if(PHP_SAPI!=='cli'||getenv('APP_ENV')!=='development'||getenv('THPT_SEED_DEMO')!=='1'){
-    fwrite(STDERR,"Set APP_ENV=development and THPT_SEED_DEMO=1; CLI only.\n");exit(1);
-}
-$root=dirname(__DIR__,2);$local=$root.'/config/database.local.php';$config=require(is_file($local)?$local:$root.'/config/database.example.php');
-foreach($config as $key=>$v){$override=getenv('THPT_DB_'.strtoupper($key));if($override!==false)$config[$key]=$override;}
-if(!in_array(strtolower((string)$config['host']),['localhost','127.0.0.1','::1'],true)||!in_array($config['database'],['thpt_management','thpt_day12_seed_test'],true)){
-    fwrite(STDERR,"Refusing non-local or unapproved database.\n");exit(1);
-}
+// Synthetic data for local development or an active disposable test run.
+$root = dirname(__DIR__, 2);
 spl_autoload_register(static function(string $class)use($root):void {if(str_starts_with($class,'App\\')){$file=$root.'/src/'.str_replace('\\','/',substr($class,4)).'.php';if(is_file($file))require_once $file;}});
-use App\Database\Connection;
 use App\Http\HttpException;
 use App\Modules\Timetable\Timetable;
-$db=Connection::open();
+require_once __DIR__ . '/demo-target.php';
+$db = demoTarget();
 function q12t(PDO $db,string $sql,array $args=[]):PDOStatement {$s=$db->prepare($sql);$s->execute($args);return $s;}
 function v12t(PDO $db,string $sql,array $args=[]):mixed {return q12t($db,$sql,$args)->fetchColumn();}
 function seen12t(PDO $db,string $id):bool {return (bool)v12t($db,'SELECT 1 FROM catalog_seed_state WHERE id=?',[$id]);}

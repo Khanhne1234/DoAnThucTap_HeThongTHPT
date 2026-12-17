@@ -45,14 +45,17 @@ Link thành công về /dashboard?google=linked; login thành công về /dashbo
 - invalid_client: kiểm tra Client ID và Client Secret của cùng OAuth Web client, không in/gửi secret.
 - access_denied: người dùng hủy hoặc Google từ chối; kiểm tra Test users và Audience.
 - unavailable: lỗi cấu hình/kết nối TLS/token/Google; kiểm tra riêng CA bundle và mạng.
+- token_not_yet_valid: Google đã trả mã có chữ ký hợp lệ nhưng thời điểm phát hành hoặc bắt đầu hiệu lực nằm trong tương lai theo đồng hồ máy chạy PHP. Trên XAMPP local, đồng bộ giờ Windows trong **Settings → Time & Language → Date & time → Sync now**, rồi bắt đầu lại luồng đăng nhập. Không nới kiểm tra thời gian JWT và không cần đổi Client Secret chỉ vì lỗi này.
 - not_linked: đăng nhập tài khoản trường, mở liên kết Google và re-auth; không tự ghép theo email.
 - already_linked: danh tính Google thuộc user khác hoặc user đã có Google khác; không tự ghi đè.
 
 ## Kiểm thử fixture và thực tế
 
-`backend/tests/day-05-google.php` sử dụng database test riêng thpt_day03_test và API 18005, fixture RSA/Google giả, không dùng thông tin thật. Đã kiểm 37 trường hợp: JWT RS256, issuer/audience/expiry/nonce/email, state/PKCE/replay, CSRF, từ chối, liên kết trùng/user bị disable, kết quả hoàn tất sau xác minh với fixture, và re-auth 5 lần sai → 429. Đây không phải kiểm thử Google thực.
+**Kiểm tra 16/12/2026:** Chrome/Edge đi được đến màn hình đăng nhập Google. PHP XAMPP tải và đọc được hai khóa RS256 từ Google qua HTTPS. Google NTP đo đồng hồ Windows chậm khoảng 1.096,5 giây và dịch vụ Windows Time đang dừng. Fixture tái hiện việc từ chối token hợp lệ có thời điểm phát hành ở tương lai; 46 kiểm tra Google backend và 20 kiểm tra giao diện đạt. Callback thành công với Gmail thật chưa xác nhận; cần đồng bộ giờ hệ thống rồi đăng nhập lại.
 
-Để chạy lại, terminal tại gốc dự án đặt `THPT_DB_DATABASE=thpt_day03_test`, `THPT_TEST_OPENSSL_CONFIG=C:/xampp1/apache/conf/openssl.cnf`, `THPT_GOOGLE_CLIENT_ID=fixture.apps.googleusercontent.com`, `THPT_GOOGLE_CLIENT_SECRET=not-a-real-secret`, `THPT_SESSION_PATH=<backend/storage/private/test-google-sessions>`; chạy runner migration và PHP test server `-S 127.0.0.1:18005 -t public public/index.php` từ backend. Terminal khác cùng THPT_DB_DATABASE và THPT_TEST_OPENSSL_CONFIG chạy `php backend/tests/day-05-google.php`. Chỉ dùng DB test chuyên biệt, không chạy song song; cleanup xóa fixture và login_limits trong DB test, không đụng DB thật.
+Kiểm thử Google sử dụng schema tạm và fixture RSA/Google giả do `tests/auth-per-run.php` quản lý. Kiểm tra JWT RS256, issuer/audience/expiry/nonce/email, state/PKCE/replay, CSRF, từ chối truy cập, liên kết trùng và re-auth. Đây không phải kiểm thử Google thực.
+
+Chạy trong `backend/` với `APP_ENV=test`: `php tests/test-db-run.php run -- php tests/auth-per-run.php`. Runner tạo schema, cổng, phiên và fixture giả lập riêng, rồi tự dọn; không dùng thông tin Google thật.
 
 **Lần kiểm tra v2:** Cấu hình local đã có đủ, providers trên PHP (8000) và Vite (5173) đều trả true. Start và link trả 200 và đi được tới Google. Chưa có callback thành công từ Gmail cá nhân. Đăng nhập demo.student bằng mật khẩu trường, liên kết Gmail qua xác thực lại, đăng xuất rồi dùng Google đăng nhập và xác minh /me đúng STUDENT.
 

@@ -1,0 +1,28 @@
+export const vi = {
+  title:'Tài liệu & biểu mẫu', subtitle:'Tra cứu nội quy, tài liệu và biểu mẫu được phát hành.', leaveTitle:'Đơn xin nghỉ học',
+  documents:'Kho tài liệu', manage:'Quản lý tài liệu', search:'Tìm theo tiêu đề', type:'Loại tài liệu', all:'Tất cả', rules:'Nội quy', administrative:'Hành chính', form:'Biểu mẫu', other:'Khác',
+  audience:'Đối tượng áp dụng', family:'Học sinh và phụ huynh', staff:'Nhân sự', allAudience:'Tất cả', version:'Phiên bản', released:'Thời điểm phát hành', effectiveFrom:'Hiệu lực từ', effectiveTo:'Hiệu lực đến', noLimit:'Không giới hạn',
+  open:'Đọc nội quy', read:'Mở tài liệu', back:'Quay lại', empty:'Chưa có tài liệu phù hợp.', loading:'Đang tải…', error:'Không tải hoặc lưu được dữ liệu. Vui lòng thử lại.', retry:'Thử lại',
+  newDocument:'Soạn tài liệu', newVersion:'Soạn phiên bản mới', edit:'Chỉnh sửa', preview:'Xem trước', saveDraft:'Lưu nháp', publish:'Phát hành', archive:'Lưu trữ', archived:'Đã lưu trữ', draft:'Bản nháp', published:'Đã phát hành', titleField:'Tiêu đề', content:'Nội dung', action:'Thao tác', author:'Tác giả', history:'Lịch sử phiên bản',
+  saved:'Đã lưu.', confirmPublish:'Phát hành phiên bản này?', confirmArchive:'Lưu trữ tài liệu này?', conflict:'Nội dung đã thay đổi. Vui lòng tải lại để đối chiếu; nội dung đang nhập vẫn được giữ.', refresh:'Tải lại', required:'Vui lòng nhập thông tin hợp lệ.',
+  leaveLink:'Điền đơn', sentLink:'Xem đơn đã gửi', inbox:'Tiếp nhận đơn', viewRequest:'Xem đơn', instructions:'Hướng dẫn', student:'Học sinh', chooseStudent:'Chọn học sinh', noChildren:'Chưa có học sinh được liên kết.',
+  starts_on:'Ngày bắt đầu', ends_on:'Ngày kết thúc', reason:'Lý do', review:'Xem lại', submit:'Gửi đơn', submitted:'Đã gửi', received:'Đã tiếp nhận', receive:'Đã tiếp nhận đơn',
+  submissionCode:'Mã đơn', submittedAt:'Thời điểm gửi', status:'Trạng thái', receiptInfo:'Tiếp nhận không đồng nghĩa phê duyệt nghỉ học và không thay đổi điểm danh.',
+  noRequests:'Chưa có đơn trong phạm vi này.', selectStudent:'Vui lòng chọn học sinh.', invalidStart:'Vui lòng chọn ngày bắt đầu hợp lệ.', invalidEnd:'Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.', invalidReason:'Vui lòng nhập lý do.',
+  templateChanged:'Mẫu đã thay đổi trong khi bạn đang điền. Nội dung đã nhập được giữ lại; hãy tải mẫu mới và kiểm tra trước khi gửi.', template:'Mẫu đơn', templateTitle:'Tiêu đề mẫu', templateInstructions:'Hướng dẫn của mẫu', updateTemplate:'Cập nhật mẫu', templateSaved:'Đã cập nhật mẫu.',
+  result:'Gửi đơn thành công', resultHint:'Vui lòng lưu mã đơn để đối chiếu.', searchCode:'Tìm theo mã đơn', loadLatest:'Tải mẫu mới', versions:'Các phiên bản', noVersion:'Chưa có phiên bản.',
+};
+export const en = {
+  title:'Documents & forms', subtitle:'Browse published rules, documents and forms.', leaveTitle:'Leave request',
+  documents:'Documents', manage:'Manage documents', search:'Search by title', type:'Document type', all:'All', rules:'Rules', administrative:'Administrative', form:'Form', other:'Other',
+  audience:'Audience', family:'Students and guardians', staff:'Staff', allAudience:'Everyone', version:'Version', released:'Published at', effectiveFrom:'Effective from', effectiveTo:'Effective until', noLimit:'No limit',
+  open:'Read rules', read:'Open document', back:'Back', empty:'No matching documents.', loading:'Loading…', error:'Unable to load or save. Please try again.', retry:'Retry',
+  newDocument:'New document', newVersion:'New version', edit:'Edit', preview:'Preview', saveDraft:'Save draft', publish:'Publish', archive:'Archive', archived:'Archived', draft:'Draft', published:'Published', titleField:'Title', content:'Content', action:'Action', author:'Author', history:'Version history',
+  saved:'Saved.', confirmPublish:'Publish this version?', confirmArchive:'Archive this document?', conflict:'This content changed. Reload to compare; your input is retained.', refresh:'Reload', required:'Please enter valid information.',
+  leaveLink:'Fill in request', sentLink:'View submitted requests', inbox:'Receive requests', viewRequest:'View request', instructions:'Instructions', student:'Student', chooseStudent:'Choose a student', noChildren:'No linked students.',
+  starts_on:'Start date', ends_on:'End date', reason:'Reason', review:'Review', submit:'Submit request', submitted:'Submitted', received:'Received', receive:'Mark received',
+  submissionCode:'Request code', submittedAt:'Submitted at', status:'Status', receiptInfo:'Receipt is not approval and does not change attendance.',
+  noRequests:'No requests in this scope.', selectStudent:'Please choose a student.', invalidStart:'Choose a valid start date.', invalidEnd:'End date must be on or after start date.', invalidReason:'Enter a reason.',
+  templateChanged:'The form changed while you were completing it. Your entries are retained; load and review the latest form before sending.', template:'Form template', templateTitle:'Template title', templateInstructions:'Template instructions', updateTemplate:'Update template', templateSaved:'Template updated.',
+  result:'Request submitted', resultHint:'Keep the request code for reference.', searchCode:'Search request code', loadLatest:'Load latest template', versions:'Versions', noVersion:'No versions.',
+};

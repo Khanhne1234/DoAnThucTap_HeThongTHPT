@@ -6,9 +6,9 @@ require_once dirname(__DIR__) . '/src/Database/Connection.php';
 require_once __DIR__ . '/auth-test-guard.php';
 try {
     $pdo = App\Database\Connection::open();
-    requireAuthTestDatabase($pdo, ['thpt_day06_test']);
+    requireAuthTestDatabase($pdo);
     if (preg_match('/\Athpt_tmp_([a-f0-9]{24})\z/', (string)getenv('THPT_DB_DATABASE'), $matches)) {
-        authTestSessionDirectory('');
+        authTestSessionDirectory();
         $expected = dirname(__DIR__) . '/storage/private/test-db-runs/' . $matches[1] . '-mailbox';
         if (!is_dir($expected) || realpath((string)getenv('THPT_TEST_MAILBOX')) !== realpath($expected)) throw new RuntimeException('Invalid test mailbox');
         if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/__test_identity') {

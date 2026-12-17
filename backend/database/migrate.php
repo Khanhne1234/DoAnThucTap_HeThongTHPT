@@ -46,7 +46,7 @@ function migrate(PDO $pdo): void
         throw new RuntimeException('Cannot acquire migration lock');
     }
     try {
-        foreach (array_merge(glob(__DIR__ . '/migrations/00[2-9]_*.sql'), glob(__DIR__ . '/migrations/01[0-4]_*.sql')) as $file) {
+        foreach (array_merge(glob(__DIR__ . '/migrations/00[2-9]_*.sql'), glob(__DIR__ . '/migrations/01[0-9]_*.sql'), glob(__DIR__ . '/migrations/02[0-4]_*.sql')) as $file) {
             $statements = array_filter(array_map('trim', explode(';', file_get_contents($file))));
             foreach ($statements as $sql) {
                 if (!preg_match('/CREATE TABLE IF NOT EXISTS ([a-z_]+)/', $sql, $match)) {
@@ -72,6 +72,43 @@ function migrate(PDO $pdo): void
             $pdo->exec("INSERT IGNORE INTO academic_catalog_current (id) VALUES (1)");
             $pdo->exec("INSERT IGNORE INTO school_operation_lock (id) VALUES (1)");
             $pdo->exec("INSERT IGNORE INTO grade_levels (grade,code,name,is_active,display_order) VALUES (10,'K10','Khối 10',1,10),(11,'K11','Khối 11',1,11),(12,'K12','Khối 12',1,12)");
+            if ($pdo->exec("INSERT IGNORE INTO catalog_seed_state (id) VALUES ('grade_workflow_permissions_v1')") === 1) {
+                $pdo->exec("INSERT IGNORE INTO permissions(code,description) VALUES
+                    ('GRADES_WORKFLOW_SUBMIT','Prepare and submit class semester grade results'),
+                    ('GRADES_WORKFLOW_APPROVE','Review class semester grade results'),
+                    ('GRADES_WORKFLOW_PUBLISH','Publish approved class semester grade results')");
+                $pdo->exec("INSERT IGNORE INTO role_permissions(role_id,permission_id)
+                    SELECT r.id,p.id FROM roles r CROSS JOIN permissions p WHERE
+                    (r.code='ACADEMIC_AFFAIRS' AND p.code IN ('GRADES_WORKFLOW_SUBMIT','GRADES_WORKFLOW_PUBLISH')) OR
+                    (r.code='MANAGEMENT' AND p.code='GRADES_WORKFLOW_APPROVE')");
+            }
+            if ($pdo->exec("INSERT IGNORE INTO catalog_seed_state (id) VALUES ('gradebook_permissions_v1')") === 1) {
+                $pdo->exec("INSERT IGNORE INTO permissions(code,description) VALUES
+                    ('GRADES_SUMMARY','Read internal gradebook counts'), ('GRADES_READ','Read internal gradebooks'),
+                    ('GRADES_OWN','Record grades for own teaching assignment'), ('GRADES_HOMEROOM','Read own homeroom gradebooks'),
+                    ('GRADES_CORRECT','Correct other teachers’ draft grades'), ('GRADES_AUDIT','Read gradebook audit')");
+                $pdo->exec("INSERT IGNORE INTO role_permissions(role_id,permission_id)
+                    SELECT r.id,p.id FROM roles r CROSS JOIN permissions p WHERE
+                    (r.code='MANAGEMENT' AND p.code='GRADES_SUMMARY') OR
+                    (r.code='ACADEMIC_AFFAIRS' AND p.code IN ('GRADES_READ','GRADES_AUDIT')) OR
+                    (r.code='SUBJECT_TEACHER' AND p.code='GRADES_OWN') OR
+                    (r.code='HOMEROOM_TEACHER' AND p.code='GRADES_HOMEROOM')");
+            }
+            if ($pdo->exec("INSERT IGNORE INTO catalog_seed_state (id) VALUES ('attendance_permissions_v1')") === 1) {
+                $pdo->exec("INSERT IGNORE INTO permissions(code,description) VALUES
+                    ('ATTENDANCE_REPORT','Read school attendance aggregates'), ('ATTENDANCE_ROSTER','Read school attendance registers'),
+                    ('ATTENDANCE_WRITE_ANY','Correct attendance outside own assignment'), ('ATTENDANCE_INTERNAL','Read and edit internal attendance notes'),
+                    ('ATTENDANCE_AUDIT','Read attendance changes'), ('ATTENDANCE_OWN','Record attendance on own assigned lessons'),
+                    ('ATTENDANCE_HOMEROOM','Read registers for assigned homerooms'), ('ATTENDANCE_SELF','Read own attendance'),
+                    ('ATTENDANCE_LINKED','Read attendance of currently linked children')");
+                $pdo->exec("INSERT IGNORE INTO role_permissions(role_id,permission_id)
+                    SELECT r.id,p.id FROM roles r CROSS JOIN permissions p WHERE
+                    (r.code='MANAGEMENT' AND p.code='ATTENDANCE_REPORT') OR
+                    (r.code='ACADEMIC_AFFAIRS' AND p.code IN ('ATTENDANCE_REPORT','ATTENDANCE_ROSTER','ATTENDANCE_WRITE_ANY','ATTENDANCE_INTERNAL','ATTENDANCE_AUDIT')) OR
+                    (r.code='SUBJECT_TEACHER' AND p.code='ATTENDANCE_OWN') OR
+                    (r.code='HOMEROOM_TEACHER' AND p.code='ATTENDANCE_HOMEROOM') OR
+                    (r.code='STUDENT' AND p.code='ATTENDANCE_SELF') OR (r.code='GUARDIAN' AND p.code='ATTENDANCE_LINKED')");
+            }
             $inserted = $pdo->exec("INSERT IGNORE INTO catalog_seed_state (id) VALUES ('schedule_request_permissions_v1')");
             if ($inserted === 1) {
                 $pdo->exec("INSERT IGNORE INTO permissions(code,description) VALUES ('SCHEDULE_REQUEST_OWN','Create own teaching requests'),('SCHEDULE_REQUEST_REVIEW','Review teaching requests'),('SCHEDULE_REQUEST_APPROVE','Approve teaching requests'),('SCHEDULE_REQUEST_PUBLISH','Publish approved teaching requests')");

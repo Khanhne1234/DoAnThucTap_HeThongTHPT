@@ -10,6 +10,8 @@ import { useClassPermissions } from '../classes/ClassContext.jsx';
 import { authRequest } from '../../api/auth.js';
 import TimetableSummary from '../timetable/TimetableSummary.jsx';
 import { ScheduleRequestSummary } from '../schedule-requests/ScheduleRequestSummary.jsx';
+import AttendanceSummary from '../attendance/AttendanceSummary.jsx';
+import GradeWorkflowSummary from '../grades/GradeWorkflowSummary.jsx';
 import './dashboard-pages.css';
 
 const domainIcons = {
@@ -101,6 +103,7 @@ export default function DashboardHome({ activeRole = null }) {
   const [classTeachers, setClassTeachers] = useState(null);
   const [teachingClasses, setTeachingClasses] = useState(null);
   const [todaySchedule, setTodaySchedule] = useState(null);
+  const [attendanceTotals, setAttendanceTotals] = useState(null);
   const layout = useOutletContext();
   const roles = user.roles.map(role => role.code);
   // The selected role only changes the view; it cannot grant privileges.
@@ -167,21 +170,23 @@ export default function DashboardHome({ activeRole = null }) {
         {primaryRole==='STUDENT'&&classTeachers&&<div className="dashboard-profile-children"><h3>{t('classes11.teaching')}</h3>{classTeachers.length?<ul>{classTeachers.map(a=><li key={a.id}><span>{a.subject_name} · {a.teacher_name}</span></li>)}</ul>:<p>{t('classes11.empty')}</p>}</div>}
         {primaryRole === 'GUARDIAN' && <div className="dashboard-profile-children"><div className="dashboard-profile-heading"><h3>{t('profiles.linkedChildren')}</h3><Link className="dashboard-profile-link" to="/guardians/me/students">{t('profiles.children')} <span aria-hidden="true">›</span></Link></div>{children.length ? <ul>{children.map(child => <li key={child.id}><Link to={'/students/' + child.id}>{child.full_name}</Link><span>{child.code}{child.class_name ? ' · ' + child.class_name : ''}</span></li>)}</ul> : <p>{t('profiles.noChildren')}</p>}</div>}
       </section>}
-      {homerooms && <section className="catalog-panel dashboard-profile-panel"><div className="dashboard-profile-heading"><h2>{t('profiles.myClass')}</h2></div>{homerooms.length ? <ul className="dashboard-homerooms">{homerooms.map(c => <li key={c.id}><Link to={'/students?class_id='+c.id}>{c.name}</Link><span>{t('profiles.classCount',{total:c.student_count})}</span></li>)}</ul> : <p>{t('profiles.empty')}</p>}</section>}
+      {homerooms && <section className="catalog-panel dashboard-profile-panel"><div className="dashboard-profile-heading"><h2>{t('profiles.myClass')}</h2><Link className="dashboard-profile-link" to="/homeroom-tracking">{t('classes11.view')}</Link></div>{homerooms.length ? <ul className="dashboard-homerooms">{homerooms.map(c => <li key={c.id}><Link to={'/homeroom-tracking?class_id='+c.id}>{c.name}</Link><span>{t('profiles.classCount',{total:c.student_count})}</span></li>)}</ul> : <p>{t('profiles.empty')}</p>}</section>}
       {teachingClasses&&<section className="catalog-panel dashboard-profile-panel"><div className="dashboard-profile-heading"><h2>{t('classes11.myClasses')}</h2><Link className="dashboard-profile-link" to="/my-classes">{t('classes11.view')}</Link></div>{teachingClasses.length?<ul className="dashboard-homerooms">{teachingClasses.map(c=><li key={c.id}><Link to={'/classes/'+c.id}>{c.name||c.code}</Link><span>{t('profiles.classCount',{total:c.student_count})}</span></li>)}</ul>:<p>{t('classes11.empty')}</p>}</section>}
+      {primaryRole && <section className="catalog-panel dashboard-profile-panel"><div className="dashboard-profile-heading"><h2>{t('docs23.title')}</h2><Link className="dashboard-profile-link" to="/documents">{t('docs23.open')} <span aria-hidden="true">›</span></Link></div>{['STUDENT','GUARDIAN'].includes(primaryRole)&&<div className="class-actions"><Link to="/leave-requests">{t('docs23.leaveLink')}</Link> · <Link to="/leave-requests?view=sent">{t('docs23.sentLink')}</Link></div>}{primaryRole==='ACADEMIC_AFFAIRS'&&<div className="class-actions"><Link to="/documents">{t('docs23.manage')}</Link> · <Link to="/leave-requests">{t('docs23.inbox')}</Link></div>}</section>}
 
       {view && <>
         <section className="dashboard-v1-metrics" aria-label={t('dashboard.overview')}>
           {view.metrics.map((metric, index) => {
             const Icon = metricIcons[metric];
-            const countAvailable = (['todayLessons','todayTeaching'].includes(metric) && todaySchedule !== null) || (metric === 'teachers' && teacherCount !== null) || (metric === 'students' && studentStats !== null) || (metric === 'classes' && classStats !== null) || (metric === 'responsibleClasses' && (homerooms !== null || teachingClasses !== null));
-            const value = ['todayLessons','todayTeaching'].includes(metric) ? todaySchedule?.length : metric === 'teachers' ? teacherCount : metric === 'classes' ? classStats?.total : metric === 'responsibleClasses' ? (homerooms||teachingClasses)?.length : studentStats?.total;
+            const attendanceMetric = ['attendance', 'attendedClasses'].includes(metric);
+            const countAvailable = (attendanceMetric && attendanceTotals !== null) || (['todayLessons','todayTeaching'].includes(metric) && todaySchedule !== null) || (metric === 'teachers' && teacherCount !== null) || (metric === 'students' && studentStats !== null) || (metric === 'classes' && classStats !== null) || (metric === 'responsibleClasses' && (homerooms !== null || teachingClasses !== null));
+            const value = attendanceMetric ? attendanceTotals?.lessons_recorded : ['todayLessons','todayTeaching'].includes(metric) ? todaySchedule?.length : metric === 'teachers' ? teacherCount : metric === 'classes' ? classStats?.total : metric === 'responsibleClasses' ? (homerooms||teachingClasses)?.length : studentStats?.total;
             return <article className="dashboard-v1-metric" key={metric}>
               <div className={'dashboard-v1-metric-icon metric-tone-' + index}>
                 <Icon size={20} strokeWidth={1.5} aria-hidden="true" />
               </div>
               <div className="dashboard-v1-metric-body">
-                <h2>{t('dashboardV1.metrics.' + metric)}</h2>
+                <h2>{t(attendanceMetric ? 'attendance15.recorded' : 'dashboardV1.metrics.' + metric)}</h2>
                 <strong aria-label={countAvailable ? undefined : t('dashboardV1.unavailable')}>{countAvailable ? value : '—'}</strong>
               </div>
               <p>{t(countAvailable ? 'profiles.live' : 'dashboardV1.unavailable')}</p>
@@ -192,7 +197,9 @@ export default function DashboardHome({ activeRole = null }) {
         {studentStats && <section className="catalog-panel teacher-detail-section" style={{marginBottom:'24px'}}><h2>{t('profiles.statusSummary')}</h2><p>{t('profiles.options.active')}: {studentStats.active ?? 0} · {t('profiles.options.reserved')}: {studentStats.reserved ?? 0} · {t('profiles.other')}: {Number(studentStats.transferred || 0) + Number(studentStats.graduated || 0) + Number(studentStats.inactive || 0)}</p></section>}
 
         <TimetableSummary role={primaryRole} children={children} onSummary={setTodaySchedule} />
+        <AttendanceSummary role={primaryRole} children={children} onTotals={setAttendanceTotals} />
         <ScheduleRequestSummary role={primaryRole} />
+        <GradeWorkflowSummary role={primaryRole} />
         <div className="dashboard-v1-columns">
           {['MANAGEMENT','ACADEMIC_AFFAIRS'].includes(primaryRole) && <section className="dashboard-v1-panel dashboard-v1-table-panel" aria-labelledby="dashboard-table-title">
             <div className="dashboard-v1-panel-heading">
@@ -238,11 +245,13 @@ export default function DashboardHome({ activeRole = null }) {
           {shortcuts.map(domain => {
             const Icon = domainIcons[domain];
             const schedule = ['timetable','teachingSchedule','studentSchedule'].includes(domain);
+            const attendance = ['attendance','childAttendance'].includes(domain);
+            const destination = schedule ? '/timetables' : attendance ? '/attendance' : domain === 'reports' && primaryRole === 'MANAGEMENT' ? '/management-reports' : domain === 'grades' ? '/gradebook' : ['studentResults', 'childResults'].includes(domain) ? '/learning-results' : null;
             const contents = <>
               <span className="dashboard-v1-quick-icon"><Icon size={20} strokeWidth={1.5} aria-hidden="true" /></span>
-              <div><h3>{t('dashboard.domains.' + domain)}</h3><p>{t(schedule ? 'profiles.live' : 'dashboardV1.unavailable')}</p></div>
+              <div><h3>{t(domain === 'grades' ? 'grades16.title' : 'dashboard.domains.' + domain)}</h3><p>{t(destination ? 'profiles.live' : 'dashboardV1.unavailable')}</p></div>
             </>;
-            return schedule ? <Link to="/timetables" className="dashboard-v1-quick-item" key={domain}>{contents}</Link> : <div className="dashboard-v1-quick-item" key={domain}>{contents}</div>;
+            return destination ? <Link to={destination} className="dashboard-v1-quick-item" key={domain}>{contents}</Link> : <div className="dashboard-v1-quick-item" key={domain}>{contents}</div>;
           })}
         </div>
       </section>}

@@ -1,20 +1,10 @@
 <?php
 declare(strict_types=1);
 
-// Development-only companion to the Day 9 seed. No HTTP entry point.
-if (PHP_SAPI !== 'cli' || getenv('APP_ENV') !== 'development' || getenv('THPT_SEED_DEMO') !== '1') {
-    fwrite(STDERR, "Set APP_ENV=development and THPT_SEED_DEMO=1; CLI only.\n"); exit(1);
-}
-$root=dirname(__DIR__,2);
-$local=$root.'/config/database.local.php';
-$config=require(is_file($local)?$local:$root.'/config/database.example.php');
-foreach ($config as $key=>$value) { $env=getenv('THPT_DB_'.strtoupper($key)); if ($env!==false) $config[$key]=$env; }
-if (!in_array(strtolower((string)$config['host']),['127.0.0.1','localhost','::1'],true)
-    || !in_array($config['database'],['thpt_management','thpt_day10_seed_test'],true)) {
-    fwrite(STDERR,"Refusing non-local or unapproved database.\n"); exit(1);
-}
-require_once $root.'/src/Database/Connection.php';
-$db=App\Database\Connection::open();
+// Synthetic data for local development or an active disposable test run.
+$root = dirname(__DIR__, 2);
+require_once __DIR__ . '/demo-target.php';
+$db = demoTarget();
 $counts=[];
 function execSeed(PDO $db,string $sql,array $args=[]): PDOStatement { $q=$db->prepare($sql);$q->execute($args);return $q; }
 function scalarSeed(PDO $db,string $sql,array $args=[]): mixed { return execSeed($db,$sql,$args)->fetchColumn(); }

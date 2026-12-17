@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 require __DIR__.'/day-08-10-guard.php';
-try {$db=day0810Database(['thpt_day09_test']);} catch (Throwable) {exit(2);}
+try {$db=day0810Database();} catch (Throwable) {exit(2);}
 $in=json_decode(stream_get_contents(STDIN),true,16,JSON_THROW_ON_ERROR);
 if (!preg_match('/^[a-f0-9]{12}$/D',$in['tag']??'')) exit(2);
 $tag=$in['tag'];$prefix='D9-'.strtoupper($tag);

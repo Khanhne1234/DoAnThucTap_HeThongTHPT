@@ -1,7 +1,8 @@
 const {spawnSync}=require('node:child_process'),crypto=require('node:crypto'),path=require('node:path'),assert=require('node:assert/strict');
 const tag=crypto.randomBytes(6).toString('hex'),pass=crypto.randomBytes(20).toString('hex'),prefix='D10-'+tag.toUpperCase();
-const isolated=/^thpt_tmp_[a-f0-9]{24}$/.test(process.env.THPT_DB_DATABASE||'');
-const env={...process.env,THPT_DB_DATABASE:isolated?process.env.THPT_DB_DATABASE:'thpt_day10_test'},port=isolated?Number(process.env.THPT_TEST_PORT):18020;let count=0,created=false;
+if (process.env.APP_ENV !== 'test' || !/^thpt_tmp_[a-f0-9]{24}$/.test(process.env.THPT_DB_DATABASE || '')) throw Error('Run with test-db-run.php and day-08-10-isolated.cjs');
+
+const env={...process.env},port=Number(process.env.THPT_TEST_PORT);let count=0,created=false;
 function cli(action,extra={}){const r=spawnSync(process.env.THPT_TEST_PHP||'C:/xampp1/php/php.exe',[path.join(__dirname,'day-10-fixture.php')],{input:JSON.stringify({tag,password:pass,action,...extra}),env,encoding:'utf8'});if(r.status!==0)throw Error('fixture '+action+' failed');return r.stdout.trim();}
 class Client {constructor(){this.cookie=''}async req(route,method='GET',body,csrf=true){let token;if(method!=='GET'&&csrf)token=(await this.req('/api/auth/csrf')).data.csrf_token;const headers={};if(this.cookie)headers.Cookie=this.cookie;if(token)headers['X-CSRF-Token']=token;if(body!==undefined)headers['Content-Type']='application/json';const r=await fetch('http://127.0.0.1:'+port+route,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});const cookie=r.headers.get('set-cookie');if(cookie)this.cookie=cookie.split(';')[0];const j=await r.json();return {...j,http:r.status,code:j.data?.code};}async login(role){const r=await this.req('/api/auth/login','POST',{username:'d10-'+tag+'-'+role,password:pass});if(r.http!==200||!r.data?.user)throw Error('login '+role);}}
 function check(label,ok){assert.ok(ok,label);count++;console.log('PASS '+label)}const is=(r,s,c)=>r.http===s&&(!c||r.code===c);

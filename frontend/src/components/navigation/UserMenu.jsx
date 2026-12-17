@@ -13,7 +13,7 @@ export default function UserMenu({ user, selectedRole }) {
   const [error, setError] = useState('');
   const roles = selectedRole ? user.roles.filter(role => role.code === selectedRole) : user.roles;
   async function signOut() {
-    if (busy) return;
+    if (busy || !window.dispatchEvent(new Event('auth:beforeLogout', { cancelable: true }))) return;
     setBusy(true);
     setError('');
     try { await logout(); navigate('/login', { replace: true }); }

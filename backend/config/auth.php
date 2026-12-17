@@ -9,3 +9,4 @@ return [
     'account_failure_limit' => 5,
     'ip_failure_limit' => 30,
 ];
+

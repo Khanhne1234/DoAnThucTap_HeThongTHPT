@@ -18,6 +18,38 @@ try {
     $routes = array_merge(require dirname(__DIR__) . '/routes/api.php', require dirname(__DIR__) . '/routes/auth.php', require dirname(__DIR__) . '/routes/security.php');
     $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
     $methods = $routes[$path] ?? [];
+    if (!$methods && is_string($path) && str_starts_with($path, '/api/documents')) {
+        $resolveDocuments = require dirname(__DIR__) . '/routes/documents.php';
+        $methods = $resolveDocuments($path);
+    }
+    if (!$methods && is_string($path) && str_starts_with($path, '/api/leave-requests')) {
+        $resolveLeaveRequests = require dirname(__DIR__) . '/routes/leave-requests.php';
+        $methods = $resolveLeaveRequests($path);
+    }
+    if (!$methods && is_string($path) && str_starts_with($path, '/api/management-report')) {
+        $resolveManagementReport = require dirname(__DIR__) . '/routes/management-report.php';
+        $methods = $resolveManagementReport($path);
+    }
+    if (!$methods && is_string($path) && str_starts_with($path, '/api/homeroom-tracking')) {
+        $resolveHomeroomTracking = require dirname(__DIR__) . '/routes/homeroom-tracking.php';
+        $methods = $resolveHomeroomTracking($path);
+    }
+    if (!$methods && is_string($path) && str_starts_with($path, '/api/learning-results')) {
+        $resolveLearningResults = require dirname(__DIR__) . '/routes/learning-results.php';
+        $methods = $resolveLearningResults($path);
+    }
+    if (!$methods && is_string($path) && str_starts_with($path, '/api/grade-workflows')) {
+        $resolveGradeWorkflow = require dirname(__DIR__) . '/routes/grade-workflows.php';
+        $methods = $resolveGradeWorkflow($path);
+    }
+    if (!$methods && is_string($path) && str_starts_with($path, '/api/gradebooks')) {
+        $resolveGradebooks = require dirname(__DIR__) . '/routes/gradebooks.php';
+        $methods = $resolveGradebooks($path);
+    }
+    if (!$methods && is_string($path) && str_contains($path, '/attendance')) {
+        $resolveAttendance = require dirname(__DIR__) . '/routes/attendance.php';
+        $methods = $resolveAttendance($path);
+    }
     if (!$methods && is_string($path)) {
         $resolveScheduleRequests = require dirname(__DIR__) . '/routes/schedule-requests.php';
         $methods = $resolveScheduleRequests($path);
@@ -58,7 +90,9 @@ try {
     }
 } catch (App\Http\HttpException $exception) {
     $result = [$exception->status, 'error', $exception->getMessage()];
-    if (preg_match('/^[A-Z_]+$/D', $exception->getMessage())) $result[3] = ['code'=>$exception->getMessage()];
+    if (preg_match('/^[A-Z_]+$/D', $exception->getMessage())) {
+        $result[3] = ['code' => $exception->getMessage()] + $exception->details;
+    }
 } catch (PDOException) {
     $result = [503, 'error', 'Dịch vụ dữ liệu không khả dụng'];
 } catch (Throwable) {

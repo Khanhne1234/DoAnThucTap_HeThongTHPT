@@ -29,11 +29,11 @@ use App\Modules\Auth\GoogleOAuth;
 use Firebase\JWT\JWT;
 
 $pdo = Connection::open();
-requireAuthTestDatabase($pdo, ['thpt_day03_test']);
+requireAuthTestDatabase($pdo);
 $port = filter_var(getenv('THPT_GOOGLE_TEST_PORT') ?: '18005', FILTER_VALIDATE_INT, ['options'=>['min_range'=>1,'max_range'=>65535]]);
 if ($port === false) throw new RuntimeException('Invalid test port');
 requireAuthTestServer($port);
-$sessionDirectory = authTestSessionDirectory(dirname(__DIR__) . '/storage/private/test-google-sessions');
+$sessionDirectory = authTestSessionDirectory();
 $passed = 0;
 function check(bool $condition, string $name): void {
     global $passed;
@@ -111,6 +111,14 @@ try {
     $claims = ['iss' => 'https://accounts.google.com', 'aud' => $clientId, 'exp' => time()+300, 'iat' => time()-1, 'nonce' => $nonce, 'sub' => 'fixture-google-sub', 'email' => 'fixture@example.com', 'email_verified' => true];
     $encode = fn(array $payload) => JWT::encode($payload, $private, 'RS256', 'fixture');
     check(GoogleOAuth::validateToken($encode($claims), $keys, $clientId, $nonce)['sub'] === $claims['sub'], 'signed fixture token accepted');
+    $future = time() + 18 * 60;
+    $earlyToken = $encode(array_replace($claims, ['iat' => $future, 'exp' => $future + 300]));
+    try {
+        GoogleOAuth::validateToken($earlyToken, $keys, $clientId, $nonce);
+        throw new RuntimeException('FAIL Google accepted a token issued 18 minutes in the future');
+    } catch (Firebase\JWT\BeforeValidException) {
+        check(true, 'signed future token is rejected with a distinct clock error');
+    }
     foreach ([
         'wrong issuer' => ['iss'=>'https://wrong.example'],
         'wrong audience' => ['aud'=>'wrong'],

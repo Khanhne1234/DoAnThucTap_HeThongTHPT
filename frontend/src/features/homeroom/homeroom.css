@@ -1,0 +1,25 @@
+.homeroom-page { max-width: 1400px; }
+.homeroom-selector, .homeroom-timeline, .homeroom-detail, .homeroom-form { padding: 24px; margin-bottom: 20px; }
+.homeroom-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+.homeroom-form .catalog-field { margin-bottom: 16px; }
+.homeroom-form textarea { width: 100%; min-height: 90px; border: 1px solid #c9d9d4; border-radius: 6px; padding: 10px 12px; color: #173341; background: white; resize: vertical; }
+.homeroom-heading { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.homeroom-heading h2, .homeroom-form h2 { font-size: 1.25rem; margin: 0 0 8px; }
+.homeroom-heading p { margin: 0 0 8px; color: #5b7180; }
+.homeroom-filter { max-width: 280px; margin: 22px 0; }
+.homeroom-list { list-style: none; padding: 0; margin: 0; }
+.homeroom-list li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; border-top: 1px solid #e0e9e7; }
+.homeroom-list h3 { font-size: 1rem; margin: 5px 0 10px; }
+.homeroom-date { color: #586d7b; font-size: .86rem; }
+.homeroom-badge { display: inline-block; border-radius: 16px; padding: 3px 10px; color: #245e53; background: #e8f3ef; font-size: .83rem; }
+.homeroom-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.homeroom-error { margin: 12px 0; padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.homeroom-detail dl { display: grid; gap: 12px; margin: 20px 0; }
+.homeroom-detail dl div { display: grid; grid-template-columns: minmax(140px, 220px) 1fr; gap: 16px; }
+.homeroom-detail dt { color: #586d7b; font-weight: 500; }
+.homeroom-detail dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.homeroom-detail h3 { font-size: 1.1rem; }
+.homeroom-history { padding-left: 22px; }
+.homeroom-history li { margin: 12px 0; }
+.homeroom-history pre { margin-top: 8px; padding: 10px; background: #f4f7f7; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: .85rem; }
+@media (max-width: 575px) { .homeroom-selector,.homeroom-timeline,.homeroom-detail,.homeroom-form { padding: 16px; } .homeroom-list li { align-items: flex-start; flex-direction: column; } .homeroom-detail dl div { grid-template-columns: 1fr; gap: 3px; } }

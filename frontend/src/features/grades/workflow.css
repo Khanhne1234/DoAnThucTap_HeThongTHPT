@@ -1,0 +1,16 @@
+.grade-workflow-page h2 { font-size: 1.05rem; font-weight: 600; margin-bottom: .8rem; }
+.grade-workflow-page h3 { font-size: 1rem; font-weight: 600; margin: 1.15rem 0 .7rem; }
+.grade-workflow-top, .grade-workflow-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+.grade-workflow-top { justify-content: space-between; }
+.grade-workflow-status { display: inline-block; padding: .25rem .55rem; border-radius: .3rem; background: #edf2f7; color: #284760; font-weight: 600; }
+.grade-workflow-status-pending { background: #fff2d5; color: #765000; }
+.grade-workflow-status-returned { background: #fae9e9; color: #8c3030; }
+.grade-workflow-status-approved, .grade-workflow-status-published { background: #e0f4e9; color: #175f40; }
+.grade-workflow-missing { margin: 0; padding-left: 1.15rem; }
+.grade-workflow-warning { margin: .8rem 0; color: #765000; }
+.grade-workflow-plans { margin-top: 1.25rem; }
+.grade-workflow-plans select { min-width: 12rem; }
+@media (max-width: 575px) {
+  .grade-workflow-actions { width: 100%; }
+  .grade-workflow-actions button { flex: 1 1 100%; }
+}

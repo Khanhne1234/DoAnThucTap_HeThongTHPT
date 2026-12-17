@@ -11,7 +11,7 @@ export default function MobileSidebar({ open, onClose, roleCodes, selectedRole }
     const previous = document.activeElement;
     const oldOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    closeRef.current?.focus();
+    closeRef.current?.focus({ preventScroll: true });
     function keydown(event) {
       if (event.key === 'Escape') onClose();
       if (event.key !== 'Tab') return;
@@ -25,7 +25,7 @@ export default function MobileSidebar({ open, onClose, roleCodes, selectedRole }
     return () => {
       document.removeEventListener('keydown', keydown);
       document.body.style.overflow = oldOverflow;
-      previous?.focus();
+      previous?.focus({ preventScroll: true });
     };
   }, [open, onClose]);
   if (!open) return null;

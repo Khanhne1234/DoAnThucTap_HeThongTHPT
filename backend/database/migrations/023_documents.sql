@@ -1,0 +1,41 @@
+CREATE TABLE IF NOT EXISTS administrative_documents (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ archived TINYINT(1) NOT NULL DEFAULT 0,
+ created_by BIGINT UNSIGNED NOT NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY (id),
+ KEY fk_ad_creator (created_by),
+ CONSTRAINT fk_ad_creator FOREIGN KEY (created_by) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS administrative_document_versions (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ document_id BIGINT UNSIGNED NOT NULL,
+ version INT UNSIGNED NOT NULL,
+ revision INT UNSIGNED NOT NULL DEFAULT 1,
+ title VARCHAR(200) NOT NULL,
+ type VARCHAR(32) NOT NULL,
+ audience VARCHAR(16) NOT NULL,
+ content MEDIUMTEXT NOT NULL,
+ state VARCHAR(16) NOT NULL DEFAULT 'draft',
+ effective_from DATE NULL,
+ effective_to DATE NULL,
+ created_by BIGINT UNSIGNED NOT NULL,
+ updated_by BIGINT UNSIGNED NOT NULL,
+ published_by BIGINT UNSIGNED NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ published_at DATETIME NULL,
+ PRIMARY KEY (id),
+ UNIQUE KEY uq_adv_version (document_id,version),
+ KEY fk_adv_created (created_by),
+ KEY fk_adv_updated (updated_by),
+ KEY fk_adv_published (published_by),
+ CONSTRAINT fk_adv_document FOREIGN KEY (document_id) REFERENCES administrative_documents(id),
+ CONSTRAINT fk_adv_created FOREIGN KEY (created_by) REFERENCES users(id),
+ CONSTRAINT fk_adv_updated FOREIGN KEY (updated_by) REFERENCES users(id),
+ CONSTRAINT fk_adv_published FOREIGN KEY (published_by) REFERENCES users(id),
+ CONSTRAINT ck_adv_type CHECK (type IN ('rules','administrative','form','other')),
+ CONSTRAINT ck_adv_audience CHECK (audience IN ('all','family','staff')),
+ CONSTRAINT ck_adv_state CHECK (state IN ('draft','published'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

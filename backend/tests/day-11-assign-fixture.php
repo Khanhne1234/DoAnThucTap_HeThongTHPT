@@ -3,7 +3,7 @@ declare(strict_types=1);
 require dirname(__DIR__).'/src/Database/Connection.php';
 require __DIR__.'/day-11-13-isolation.php';
 $in=json_decode(stream_get_contents(STDIN),true,16,JSON_THROW_ON_ERROR);$tag=$in['tag']??'';if(!preg_match('/^[a-f0-9]{12}$/D',$tag))exit(2);
-preflightScheduleTestDatabase('thpt_day11_assign_test');$db=App\Database\Connection::open();requireScheduleTestDatabase($db,'thpt_day11_assign_test');function q(PDO $db,string $sql,array $args=[]):PDOStatement{$s=$db->prepare($sql);$s->execute($args);return $s;}
+$db=scheduleTestDatabase();function q(PDO $db,string $sql,array $args=[]):PDOStatement{$s=$db->prepare($sql);$s->execute($args);return $s;}
 $pre='D11A-'.strtoupper($tag);$name='d11a-'.$tag.'-';
 if(($in['action']??'')==='create'){
  $db->beginTransaction();try{

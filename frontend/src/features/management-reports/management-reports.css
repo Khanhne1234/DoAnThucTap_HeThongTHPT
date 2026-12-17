@@ -1,0 +1,31 @@
+.report22-page { max-width: 1500px; }
+.report22-filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:16px; padding:20px; margin-bottom:20px; }
+.report22-content { display:grid; gap:20px; }
+.report22-panel { padding:24px; min-width:0; }
+.report22-panel h2 { font-size:1.15rem; margin:0 0 8px; color:#123452; }
+.report22-panel h3 { font-size:1rem; margin:24px 0 10px; }
+.report22-panel p { color:#4f6679; }
+.report22-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; }
+.report22-number { text-align:right; white-space:nowrap; }
+.report22-number strong { font-size:2rem; color:#155c50; }
+.report22-number small { display:block; color:#526878; }
+.report22-statline { display:flex; flex-wrap:wrap; gap:12px 30px; margin:16px 0; }
+.report22-chart-grid { display:grid; grid-template-columns:minmax(280px,1fr) minmax(260px,1fr); gap:24px; align-items:end; }
+.report22-columns { min-height:180px; display:flex; justify-content:space-around; gap:12px; align-items:stretch; border-bottom:1px solid #ccd9e2; padding:8px; }
+.report22-column { display:flex; flex:1 1 0; min-width:0; flex-direction:column; align-items:center; justify-content:end; text-align:center; gap:5px; font-size:.85rem; }
+.report22-bar-track { display:flex; align-items:end; height:110px; width:min(46px,80%); }
+.report22-bar { display:block; background:#267c72; width:100%; min-height:0; border-radius:4px 4px 0 0; }
+.report22-table-wrap { overflow-x:auto; max-width:100%; }
+.report22-table { width:100%; border-collapse:collapse; text-align:left; }
+.report22-table th,.report22-table td { padding:10px 12px; border-bottom:1px solid #dce6ed; white-space:normal; }
+.report22-table thead th { background:#f1f5f8; font-weight:600; }
+.report22-panel ul { padding-left:22px; }
+.report22-panel a { color:#175d8a; }
+@media (max-width:767px) {
+  .report22-filters { grid-template-columns:1fr; }
+  .report22-panel { padding:16px; }
+  .report22-chart-grid { grid-template-columns:1fr; }
+  .report22-heading { display:block; }
+  .report22-number { text-align:left; }
+  .report22-table th,.report22-table td { padding:8px; }
+}

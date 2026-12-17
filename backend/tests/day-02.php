@@ -7,7 +7,7 @@ $pdo = App\Database\Connection::open();
 // Legacy development use remains unchanged; the per-run workflow never selects it.
 if (str_starts_with((string)getenv('THPT_DB_DATABASE'), 'thpt_tmp_')) {
     require_once __DIR__ . '/auth-test-guard.php';
-    requireAuthTestDatabase($pdo, []);
+    requireAuthTestDatabase($pdo);
 }
 function expect(bool $condition, string $label): void
 {

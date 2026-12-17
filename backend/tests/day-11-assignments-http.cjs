@@ -1,12 +1,13 @@
-// Uses only thpt_day11_assign_test and synthetic records. Run against port 18024.
+// Run as a child of test-db-run.php; all data and servers are disposable.
 const {spawnSync}=require('node:child_process');const crypto=require('node:crypto');const path=require('node:path');const assert=require('node:assert/strict');
 const {isTemporary,startServers}=require('./day-11-13-isolation.cjs');
-const temporary=isTemporary();let servers=[],portOne=18024,portTwo=18031;
-const tag=crypto.randomBytes(6).toString('hex'),pass=crypto.randomBytes(24).toString('hex');const env={...process.env,THPT_DB_DATABASE:temporary?process.env.THPT_DB_DATABASE:'thpt_day11_assign_test'};let made=false,count=0;
+if (!isTemporary()) throw Error('Run with test-db-run.php');
+let servers=[],portOne,portTwo;
+const tag=crypto.randomBytes(6).toString('hex'),pass=crypto.randomBytes(24).toString('hex');const env={...process.env};let made=false,count=0;
 function fixture(action){const r=spawnSync(process.env.THPT_TEST_PHP||'C:/xampp1/php/php.exe',[path.join(__dirname,'day-11-assign-fixture.php')],{input:JSON.stringify({action,tag,password:pass}),env,encoding:'utf8'});if(r.status!==0)throw Error('fixture '+action+' failed');return JSON.parse(r.stdout)}
 class Client {constructor(){this.cookie=''}async req(url,method='GET',body,csrf=true){let token;if(method!=='GET'&&csrf)token=(await this.req('/api/auth/csrf')).data.csrf_token;const headers={};if(this.cookie)headers.Cookie=this.cookie;if(token)headers['X-CSRF-Token']=token;if(body!==undefined)headers['Content-Type']='application/json';const r=await fetch('http://127.0.0.1:'+portOne+url,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});const c=r.headers.get('set-cookie');if(c)this.cookie=c.split(';')[0];const j=await r.json();return {...j,http:r.status,code:j.data?.code}}async login(role){const r=await this.req('/api/auth/login','POST',{username:'d11a-'+tag+'-'+role,password:pass});assert.equal(r.http,200);}}
 function check(label,condition){assert.ok(condition,label);count++;console.log('PASS '+label)}
-(async()=>{if(temporary){servers=await startServers(env,1);portOne=servers[0].testPort;}const f=fixture('create');made=true;const a=new Client(),m=new Client(),sub=new Client(),home=new Client(),other=new Client(),student=new Client(),guardian=new Client(),anon=new Client();for(const [c,r] of [[a,'ACADEMIC_AFFAIRS'],[m,'MANAGEMENT'],[sub,'SUBJECT_TEACHER'],[home,'HOMEROOM_TEACHER'],[other,'HOMEROOM2'],[student,'STUDENT'],[guardian,'GUARDIAN']])await c.login(r);
+(async()=>{servers=await startServers(env,1);portOne=servers[0].testPort;const f=fixture('create');made=true;const a=new Client(),m=new Client(),sub=new Client(),home=new Client(),other=new Client(),student=new Client(),guardian=new Client(),anon=new Client();for(const [c,r] of [[a,'ACADEMIC_AFFAIRS'],[m,'MANAGEMENT'],[sub,'SUBJECT_TEACHER'],[home,'HOMEROOM_TEACHER'],[other,'HOMEROOM2'],[student,'STUDENT'],[guardian,'GUARDIAN']])await c.login(r);
  const year=new Date().getFullYear(), start=year+'-01-01',end=year+'-12-31';const today=new Date(), tomorrow=new Date(today.getTime()+86400000).toISOString().slice(0,10),yesterday=new Date(today.getTime()-86400000).toISOString().slice(0,10);
  check('unauthenticated 401',(await anon.req('/api/teaching-assignments')).http===401);
  check('legacy assignment scopes subject teacher to student',(await sub.req('/api/students/'+f.student)).http===200);

@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes, useLocation, useOutletContext, useParams } from 'react-router-dom';
+import { createBrowserRouter, Navigate, Route, RouterProvider, Routes, useLocation, useOutletContext, useParams } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 import { AuthProvider, useAuth } from '../features/auth/AuthProvider.jsx';
 import AppLayout from '../layouts/AppLayout.jsx';
@@ -36,6 +36,18 @@ const MyClassesPage = lazy(() => import('../features/classes/Assignments.jsx').t
 const EnrollmentHistory = lazy(() => import('../features/classes/Assignments.jsx').then(module => ({ default: module.EnrollmentHistory })));
 const GradeLevels = lazy(() => import('../features/classes/Assignments.jsx').then(module => ({ default: module.GradeLevels })));
 const TimetablePage = lazy(() => import('../features/timetable/Timetable.jsx'));
+const AttendanceReport = lazy(() => import('../features/attendance/AttendanceReport.jsx'));
+const AttendanceRegister = lazy(() => import('../features/attendance/AttendanceRegister.jsx'));
+const GradebookIndex = lazy(() => import('../features/grades/Gradebooks.jsx').then(module => ({ default: module.GradebookIndex })));
+const GradebookDetail = lazy(() => import('../features/grades/Gradebooks.jsx').then(module => ({ default: module.GradebookDetail })));
+const GradeSummary = lazy(() => import('../features/grades/GradeSummary.jsx'));
+const GradeWorkflowIndex = lazy(() => import('../features/grades/GradeWorkflow.jsx').then(module => ({ default: module.GradeWorkflowIndex })));
+const GradeWorkflowDetail = lazy(() => import('../features/grades/GradeWorkflow.jsx').then(module => ({ default: module.GradeWorkflowDetail })));
+const LearningResults = lazy(() => import('../features/learning-results/LearningResults.jsx'));
+const HomeroomTracking = lazy(() => import('../features/homeroom/HomeroomTracking.jsx'));
+const ManagementReport = lazy(() => import('../features/management-reports/ManagementReport.jsx'));
+const Documents = lazy(() => import('../features/documents/Documents.jsx'));
+const LeaveRequests = lazy(() => import('../features/documents/LeaveRequests.jsx'));
 const LessonPeriodsPage = lazy(() => import('../features/timetable/Timetable.jsx').then(module => ({ default: module.LessonPeriodsPage })));
 const RequestsModule = lazy(() => import('../features/schedule-requests/ScheduleRequests.jsx').then(module => ({ default: module.RequestList })));
 const RequestDetails = lazy(() => import('../features/schedule-requests/ScheduleRequests.jsx').then(module => ({ default: module.RequestDetail })));
@@ -116,6 +128,18 @@ function SessionRoutes() {
         <Route path="/teaching-assignments" element={<AssignmentsPage />} />
         <Route path="/my-classes" element={<MyClassesPage />} />
         <Route path="/timetables" element={<TimetableRoute />} />
+        <Route path="/attendance" element={<AttendanceReport />} />
+        <Route path="/attendance/lessons/:entryId" element={<AttendanceRegister />} />
+        <Route path="/gradebook" element={<GradebookIndex />} />
+        <Route path="/gradebook/:semesterId/:classId/:subjectId" element={<GradebookDetail />} />
+        <Route path="/gradebook/:semesterId/:classId/:subjectId/summary" element={<GradeSummary />} />
+        <Route path="/grade-workflows" element={<GradeWorkflowIndex />} />
+        <Route path="/grade-workflows/:semesterId/:classId" element={<GradeWorkflowDetail />} />
+        <Route path="/learning-results" element={<LearningResults />} />
+        <Route path="/homeroom-tracking" element={<HomeroomTracking />} />
+        <Route path="/management-reports" element={<ManagementReport />} />
+        <Route path="/documents" element={<Documents />} />
+        <Route path="/leave-requests" element={<LeaveRequests />} />
         <Route path="/lesson-periods" element={<TimetableRoute periods />} />
         <Route path="/schedule-requests" element={<RequestRoute mode="own" />} />
         <Route path="/schedule-requests/review" element={<RequestRoute mode="review" />} />
@@ -128,9 +152,9 @@ function SessionRoutes() {
   </Routes></Suspense>;
 }
 
-export default function App() {
-  return <BrowserRouter><Routes>
-    <Route path="/health" element={<HealthPage />} />
-    <Route path="*" element={<AuthProvider><SessionRoutes /></AuthProvider>} />
-  </Routes></BrowserRouter>;
-}
+const router = createBrowserRouter([
+  { path: '/health', element: <HealthPage /> },
+  { path: '*', element: <AuthProvider><SessionRoutes /></AuthProvider> },
+]);
+
+export default function App() { return <RouterProvider router={router} />; }

@@ -2,7 +2,6 @@
 // Start only servers owned by this process and shut them down before cleanup.
 const { spawn, spawnSync } = require('node:child_process');
 const net = require('node:net');
-const os = require('node:os');
 const path = require('node:path');
 const day = process.argv[2];
 if (!['08','09','10'].includes(day)) throw Error('Choose 08, 09 or 10');
@@ -60,7 +59,7 @@ async function waitForDisconnectedDatabase() {
     }
     const env = { ...process.env, THPT_TEST_PORT: String(port), THPT_TEST_PORT_2: String(port2), THPT_TEST_UI_PORT: String(port2), THPT_TEST_PHP: php, THPT_PHP: php };
     // Never overwrite saved historical evidence in UI mode.
-    if (ui) env.THPT_EVIDENCE_DIRECTORY = path.join(os.tmpdir(), 'thpt-isolated-ui-evidence', process.env.THPT_DB_DATABASE);
+    if (ui) env.THPT_EVIDENCE_DIRECTORY = process.env.THPT_TEST_WORK_DIR;
     const uiScript = day === '08' ? 'day-08-catalog-ui.cjs' : day === '09' ? 'day-09-teachers-ui.cjs' : 'day-10-profiles-ui.cjs';
     const testScript = ui ? path.join(__dirname, '../../frontend/tests', uiScript) : path.join(__dirname, 'day-' + day + '-http.cjs');
     const result = await new Promise((resolve, reject) => {

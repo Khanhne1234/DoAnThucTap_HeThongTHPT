@@ -5,13 +5,13 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/src/Database/Connection.php';
 require_once __DIR__ . '/auth-test-guard.php';
 $pdo = App\Database\Connection::open();
-requireAuthTestDatabase($pdo, ['thpt_day03_test']);
+requireAuthTestDatabase($pdo);
 $port = filter_var(getenv('THPT_AUTH_TEST_PORT') ?: '18003', FILTER_VALIDATE_INT, ['options'=>['min_range'=>1,'max_range'=>65535]]);
 if ($port === false) throw new RuntimeException('Invalid test port');
 requireAuthTestServer($port);
 $base = 'http://127.0.0.1:' . $port;
 $private = dirname(__DIR__) . '/storage/private';
-$sessionDirectory = authTestSessionDirectory($private . '/test-sessions');
+$sessionDirectory = authTestSessionDirectory();
 $rows = [];
 $passed = 0;
 function expect(bool $ok, string $message): void

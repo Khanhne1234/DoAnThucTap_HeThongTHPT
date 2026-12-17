@@ -53,6 +53,7 @@ export async function authRequest(path, { method = 'GET', body, signal } = {}) {
     const error = new Error(result.message || 'Yêu cầu không thành công');
     error.status = response.status;
     error.code = result.data?.code || result.code;
+    error.details = result.data;
     throw error;
   }
   return result.data;

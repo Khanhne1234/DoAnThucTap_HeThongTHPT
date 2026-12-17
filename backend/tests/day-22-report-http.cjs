@@ -1,0 +1,40 @@
+const assert = require('node:assert/strict');
+module.exports = async function({clients,fixture:f,attendance,day,check,cli}) {
+  const [teacher,,homeroom,academic,manager,student,guardian] = clients;
+  cli('day-22-report-fixture.php',{action:'prepare',fixture:f,past:day(-4)});
+  const root='/api/management-report', query=`?year_id=${f.year}&semester_id=${f.semester}&as_of=${day(-1)}`;
+  const get=(suffix='')=>manager.request(root+query+suffix);
+  check('management gets report options',(await manager.request(root+'/options')).http===200);
+  check('student, parent, teacher and academic denied report and options',
+    (await student.request(root+query)).http===403&&(await guardian.request(root+'/options')).http===403&&
+    (await teacher.request(root+query)).http===403&&(await academic.request(root+'/options')).http===403);
+  const initial=await get();assert.equal(initial.http,200,JSON.stringify(initial));const d=initial.data;
+  check('headcount at date is distinct three pupils',d.enrollment.total===3&&d.enrollment.as_of===day(-1));
+  check('published results only and missing separate',d.learning.published===2&&d.learning.missing===1&&d.learning.levels.pass===1&&d.learning.levels.good===1&&d.learning.levels.fail===0);
+  check('result ratio 2 / 3 = 66.7%',d.learning.numerator===2&&d.learning.denominator===3&&d.learning.rate===66.7);
+  check('workflow classes counted separately including not started',d.workflow.counts.published===1&&d.workflow.counts.pending===1&&d.workflow.counts.not_started===1&&d.workflow.counts.draft===0&&d.workflow.pending_classes.length===1&&d.workflow.pending_classes[0].class_id===f.classes.B);
+  check('attendance 1 / 2 = 50%, missing 2 and cancelled excluded',d.attendance.numerator===1&&d.attendance.denominator===2&&d.attendance.rate===50&&d.attendance.counts.unrecorded===2&&d.attendance.counts.unexcused_absence===1);
+  check('only official decisions counted',d.decisions.discipline===1&&d.decisions.reward===0);
+  check('JSON contains no pupil or internal text',!JSON.stringify(d).includes('Fixture student')&&!JSON.stringify(d).includes('private tracking')&&!JSON.stringify(d).includes('private detail'));
+  const zero=(await get('&class_id='+f.classes.B)).data;
+  check('valid 0% is not missing denominator',zero.learning.denominator===1&&zero.learning.rate===0&&zero.learning.missing===1);
+  const empty=(await get('&grade=12')).data;
+  check('zero denominators produce null rather than 0%',empty.learning.denominator===0&&empty.learning.rate===null&&empty.attendance.denominator===0&&empty.attendance.rate===null);
+  check('mismatched class and grade rejected',(await get('&grade=10&class_id='+f.classes.B)).http===422);
+  check('semester from another school year rejected',(await manager.request(root+`?year_id=${f.year}&semester_id=${f.semester2}`)).http===422);
+  cli('day-22-report-fixture.php',{action:'pending_new_version',fixture:f});
+  check('published pointer remains visible while newer version pending',(await get()).data.learning.published===2);
+  attendance('transfer',{oldEnd:day(-1),transfer:day(0)});
+  const moved=await manager.request(root+`?year_id=${f.year}&semester_id=${f.semester}&as_of=${day(0)}`);
+  check('transferred student counted once in entire school',moved.data.enrollment.total===3&&moved.data.learning.published===2);
+  const b=await manager.request(root+`?year_id=${f.year}&semester_id=${f.semester}&as_of=${day(0)}&class_id=${f.classes.B}`);
+  check('transferred student retains published old-class result',b.data.enrollment.total===2&&b.data.learning.published===1&&b.data.learning.levels.pass===1&&b.data.learning.rate===50);
+  check('invalid parameter rejected',(await get('&unknown=1')).http===422);
+  cli('day-22-report-fixture.php',{action:'invalid_hash',fixture:f});
+  check('tampered published snapshot is excluded',(await get()).data.learning.published===0);
+  cli('day-22-report-fixture.php',{action:'repair_hash',fixture:f});
+  cli('day-22-report-fixture.php',{action:'remove_publish_event',fixture:f});
+  check('pointer without publication event is excluded',(await get()).data.learning.published===0);
+  cli('day-22-report-fixture.php',{action:'revoke_permission',fixture:f});
+  check('management with revoked permission is denied both endpoints',(await get()).http===403&&(await manager.request(root+'/options')).http===403);
+};

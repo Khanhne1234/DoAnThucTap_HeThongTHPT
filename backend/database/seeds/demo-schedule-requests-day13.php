@@ -1,12 +1,13 @@
 <?php
 declare(strict_types=1);
-// Local development only. Each record is explicitly synthetic; no simulated human actor.
-if(PHP_SAPI!=='cli'||getenv('APP_ENV')!=='development'||getenv('THPT_SEED_DEMO')!=='1'){fwrite(STDERR,"Development CLI only\n");exit(1);}
-$root=dirname(__DIR__,2);$local=$root.'/config/database.local.php';$config=require(is_file($local)?$local:$root.'/config/database.example.php');foreach($config as $key=>$v){$env=getenv('THPT_DB_'.strtoupper($key));if($env!==false)$config[$key]=$env;}
-if(!in_array(strtolower((string)$config['host']),['localhost','127.0.0.1','::1'],true)||!in_array($config['database'],['thpt_management','thpt_day13_seed_test'],true)){fwrite(STDERR,"Refusing non-local or unapproved database\n");exit(1);}
+
+// Synthetic data for local development or an active disposable test run.
+$root = dirname(__DIR__, 2);
 spl_autoload_register(static function(string $class)use($root):void{if(str_starts_with($class,'App\\')){$file=$root.'/src/'.str_replace('\\','/',substr($class,4)).'.php';if(is_file($file))require_once $file;}});
-use App\Database\Connection;use App\Modules\Timetable\Timetable;
-$db=Connection::open();$db->exec("SET time_zone = '+07:00'");
+use App\Modules\Timetable\Timetable;
+require_once __DIR__ . '/demo-target.php';
+$db = demoTarget();
+$db->exec("SET time_zone = '+07:00'");
 function d13q(PDO $db,string $sql,array $args=[]):PDOStatement{$s=$db->prepare($sql);$s->execute($args);return $s;}
 function d13v(PDO $db,string $sql,array $args=[]):mixed{return d13q($db,$sql,$args)->fetchColumn();}
 $cases=[['draft','demo.subject','DRAFT'],['submitted','demo.teacher','SUBMITTED'],['revision','demo.physics','REVISION_REQUIRED'],['pending','demo.chemistry','PENDING_APPROVAL'],['approved','demo.biology','APPROVED'],['rejected','demo.literature','REJECTED'],['withdrawn','demo.subject','WITHDRAWN'],['published','demo.teacher','PUBLISHED'],['conflict_teacher','demo.subject','DRAFT'],['conflict_room','demo.physics','DRAFT']];$counts=['requests'=>0,'published'=>0,'skipped'=>0];

@@ -2,7 +2,7 @@
 const {createRequire}=require('node:module');
 const fs=require('node:fs/promises'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=createRequire(process.env.THPT_PLAYWRIGHT_PACKAGE)('playwright');
-const root=path.resolve(__dirname,'../..'),base=process.env.THPT_UI_BASE||'http://127.0.0.1:5173',out=path.join(root,'docs/progress/day-14/giao-dien');
+const root=path.resolve(__dirname,'../..'),base=process.env.THPT_UI_BASE||'http://127.0.0.1:5173',out=process.env.THPT_EVIDENCE_DIRECTORY||path.join(root,'docs/progress/day-14/giao-dien');
 (async()=>{
   const creds={...JSON.parse(await fs.readFile(path.join(root,'backend/storage/private/dev-users.local.json'),'utf8')),...JSON.parse(await fs.readFile(path.join(root,'backend/storage/private/dev-day12-users.local.json'),'utf8'))};
   await fs.mkdir(out,{recursive:true});

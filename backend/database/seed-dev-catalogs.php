@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-if (PHP_SAPI!=='cli' || (getenv('APP_ENV') ?: 'development')!=='development') {
+if (PHP_SAPI!=='cli' || !in_array(getenv('APP_ENV') ?: 'development', ['development', 'test'], true)) {
     exit("Development CLI only.\n");
 }
 spl_autoload_register(static function(string $class): void {
@@ -13,7 +13,8 @@ use App\Database\Connection;
 use App\Http\HttpException;
 use App\Modules\Catalog\Catalog;
 
-$pdo=Connection::open();
+require_once __DIR__ . '/seeds/demo-target.php';
+$pdo = getenv('APP_ENV') === 'test' ? demoTarget() : Connection::open();
 function findCode(PDO $pdo,string $table,string $code): ?array {
     if(!in_array($table,['academic_years','subjects','rooms'],true)) throw new RuntimeException('Unexpected table');
     $q=$pdo->prepare("SELECT * FROM $table WHERE code=?");

@@ -3,7 +3,7 @@ declare(strict_types=1);
 require dirname(__DIR__).'/src/Database/Connection.php';
 require __DIR__.'/day-11-13-isolation.php';
 $in=json_decode(stream_get_contents(STDIN),true,16,JSON_THROW_ON_ERROR);$tag=$in['tag']??'';if(!preg_match('/^[a-f0-9]{12}$/D',$tag))exit(2);
-preflightScheduleTestDatabase('thpt_day11_classes_test');$db=App\Database\Connection::open();requireScheduleTestDatabase($db,'thpt_day11_classes_test');$prefix='D11-'.strtoupper($tag);function q(PDO $db,string $sql,array $v=[]): PDOStatement {$s=$db->prepare($sql);$s->execute($v);return $s;}
+$db=scheduleTestDatabase();$prefix='D11-'.strtoupper($tag);function q(PDO $db,string $sql,array $v=[]): PDOStatement {$s=$db->prepare($sql);$s->execute($v);return $s;}
 switch($in['action']??''){
 case 'create':
  foreach(['ACADEMIC_AFFAIRS','MANAGEMENT','STUDENT','GUARDIAN'] as $role){q($db,'INSERT INTO users(username,password_hash,is_active) VALUES(?,?,1)',['d11-'.$tag.'-'.$role,password_hash($in['password'],PASSWORD_DEFAULT)]);q($db,'INSERT INTO user_roles(user_id,role_id) SELECT ?,id FROM roles WHERE code=?',[$db->lastInsertId(),$role]);}

@@ -1,24 +1,17 @@
 <?php
 declare(strict_types=1);
 
-// Development-only. Never send mail, replace passwords or elevate existing users.
-if (PHP_SAPI !== 'cli' || getenv('APP_ENV') !== 'development' || getenv('THPT_SEED_DEMO') !== '1') {
-    fwrite(STDERR, "Set APP_ENV=development and THPT_SEED_DEMO=1; CLI only.\n"); exit(1);
-}
-$root=dirname(__DIR__,2); $local=$root.'/config/database.local.php';
-$config=require (is_file($local)?$local:$root.'/config/database.example.php');
-foreach($config as $key=>$value) { $override=getenv('THPT_DB_'.strtoupper($key)); if($override!==false)$config[$key]=$override; }
-if(!in_array(strtolower((string)$config['host']),['localhost','127.0.0.1','::1'],true)
-    || !in_array($config['database'],['thpt_management','thpt_day12_seed_test'],true)) {
-    fwrite(STDERR,"Refusing non-local or unapproved database.\n"); exit(1);
-}
-require_once $root.'/src/Database/Connection.php';
-$db=App\Database\Connection::open();
+// Synthetic data for local development or an active disposable test run.
+$root = dirname(__DIR__, 2);
+require_once __DIR__ . '/demo-target.php';
+$db = demoTarget();
 function query12(PDO $db,string $sql,array $args=[]): PDOStatement {$s=$db->prepare($sql);$s->execute($args);return $s;}
 function value12(PDO $db,string $sql,array $args=[]): mixed {return query12($db,$sql,$args)->fetchColumn();}
 function mark12(PDO $db,string $key): void {query12($db,'INSERT IGNORE INTO catalog_seed_state(id) VALUES(?)',[$key]);}
 function marked12(PDO $db,string $key): bool {return (bool)value12($db,'SELECT 1 FROM catalog_seed_state WHERE id=?',[$key]);}
-$path=$root.'/storage/private/'.($config['database']==='thpt_management'?'dev-day12-users.local.json':'day12-seed-test-users.local.json');
+$path = getenv('APP_ENV') === 'test'
+    ? getenv('THPT_TEST_WORK_DIR') . '/dev-day12-users.local.json'
+    : $root . '/storage/private/dev-day12-users.local.json';
 $temporary=$path.'.tmp'; $counts=['users'=>0,'teachers'=>0,'linked'=>0,'assignments'=>0]; $newCredentials=[];
 $originalCredentials=null; $credentialsPublished=false;
 try {
@@ -77,7 +70,7 @@ try {
         $credentialsPublished=true;
     }
     $db->commit();echo 'Inserted: '.json_encode($counts,JSON_THROW_ON_ERROR)."\n";
-    echo "Credentials: backend/storage/private/".basename($path)." (local only)\n";
+    echo "Credentials stored in the private run directory.\n";
 } catch(Throwable $e) {
     if($db->inTransaction())$db->rollBack();
     if(is_file($temporary))@unlink($temporary);

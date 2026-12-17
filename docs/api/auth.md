@@ -69,4 +69,4 @@ Chạy từ backend: `& 'C:\xampp1\php\php.exe' database/seed-dev-users.php`. Ch
 
 Seed giữ password và role của user đã có, kể cả role bị thu hồi. Nếu user có trước nhưng tệp credentials bị mất, script không biết/không reset password cũ; cần khôi phục tệp riêng hoặc quy trình reset có chủ đích sau này. Tệp roles trong credentials mô tả lúc tạo, quyền thực lấy từ DB.
 
-Kiểm thử HTTP riêng dùng thpt_day03_test + cổng 18003, không đổi mật khẩu/trạng thái demo. Xem [hướng dẫn chạy](../../README.md).
+Kiểm thử HTTP chạy với schema và cổng ngẫu nhiên do utility sở hữu, không đổi mật khẩu/trạng thái demo. Xem [hướng dẫn chạy](../../README.md#kiểm-thử-riêng).

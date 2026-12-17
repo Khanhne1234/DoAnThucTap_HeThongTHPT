@@ -4,7 +4,8 @@ import { authRequest } from '../../api/auth.js';
 
 const callbackCodes = new Set([
   'denied', 'invalid_state', 'unavailable', 'not_linked', 'inactive',
-  'already_linked', 'reauth_required', 'invalid_client', 'redirect_uri_mismatch', 'invalid_token', 'error',
+  'already_linked', 'reauth_required', 'invalid_client', 'redirect_uri_mismatch', 'invalid_token',
+  'token_not_yet_valid', 'error',
 ]);
 
 export function consumeGoogleResult() {
